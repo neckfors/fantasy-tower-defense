@@ -8,7 +8,7 @@ import { banner } from './ui.js';
 import { sfx } from './audio.js';
 
 // The effects of the legendary upgrades that act on their own during a battle.
-export const STORM_EVERY = 15, WARP_EVERY = 30, WARP_TIME = 4;
+export const STORM_EVERY = 10, WARP_EVERY = 20, WARP_TIME = 5;
 const PHOENIX_R = 20;
 const stormMat = new THREE.LineBasicMaterial({ color: 0xd9b8ff });
 const BASE = new THREE.Vector3(0, 0.3, 0);
@@ -24,7 +24,7 @@ export function updateLegendary(dt, scene) {
     for (const e of [...enemies]) {
       if (!isAlive(e) || distC(e) > PHOENIX_R) continue;
       ignite(e, dmgNow() * 1.5);
-      damageEnemy(e, dmgNow() * 5, false, 'fire');
+      damageEnemy(e, dmgNow() * 5 + e.maxHp * (e.type === 'boss' ? 0.08 : 0.4), false, 'fire');
     }
   }
 
@@ -37,14 +37,15 @@ export function updateLegendary(dt, scene) {
       if (!list.length) game.stormT = 0.5;           // stays charged until there is something to hit
       else {
         game.stormT = STORM_EVERY;
-        // about half a second of the tower's own damage on every enemy in range
-        const dmg = Math.max(dmgNow() * 2, dmgNow() * rateNow() * game.multi * 0.5);
+        // three seconds of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
+        const dmg = Math.max(dmgNow() * 4, dmgNow() * rateNow() * game.multi * 3);
         for (const e of list) {
+          const dmg2 = dmg + e.maxHp * (e.type === 'boss' ? 0.06 : 0.25);
           const p = e.obj.position, hit = new THREE.Vector3(p.x, p.y + 1.2, p.z);
           const sky = new THREE.Vector3(p.x + (Math.random() - 0.5) * 5, 30, p.z + (Math.random() - 0.5) * 5);
           arc(scene, sky, hit, stormMat, 0.35); arc(scene, sky, hit, stormMat, 0.25);
           burst(hit, 0xd9b8ff, 12, 7, 0.4, 1, 0); ring(p, 0xb45cff, 2.5, 0.35);
-          damageEnemy(e, dmg, false, 'zap');
+          damageEnemy(e, dmg2, false, 'zap');
         }
         sfx('zap'); sfx('boom'); shake(0.5);
       }
@@ -63,5 +64,5 @@ export function updateLegendary(dt, scene) {
     }
   }
 
-  if (game.titan && game.towerHp > 0) game.towerHp = Math.min(game.maxHp, game.towerHp + game.maxHp * 0.005 * dt);   // Titan Walls repair
+  if (game.titan && game.towerHp > 0) game.towerHp = Math.min(game.maxHp, game.towerHp + game.maxHp * 0.01 * dt);   // Titan Walls repair
 }

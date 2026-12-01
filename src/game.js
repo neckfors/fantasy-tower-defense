@@ -57,12 +57,12 @@ export const UPGRADES = [...MORE,
 
 // Legendary upgrades: each can be taken once, offered only at levels 10, 20, 30, 40...
 export const LEGENDARY = [
-  { icon: '🌩', name: 'Arcane Storm', desc: 'Every 15 s, lightning strikes every enemy in range', apply: g => { g.storm = true; g.stormT = 3; } },
-  { icon: '🔥', name: 'Phoenix Heart', desc: 'A fallen tower rises with half its health and burns nearby enemies. Recharges every 10 levels', apply: g => (g.phoenix = true) },
-  { icon: '🧙', name: 'Twin Sorcerer', desc: 'A second wizard joins you on the tower, dealing 40% of your damage', apply: g => (g.twin = true) },
-  { icon: '⏳', name: 'Time Warp', desc: 'Every 30 s, enemies nearly stop for 4 s', apply: g => { g.warp = true; g.warpCd = 3; g.warpT = 0; } },
+  { icon: '🌩', name: 'Arcane Storm', desc: 'Every 10 s, lightning strikes every enemy in range for 3 s of your damage plus 25% of its health (6% for bosses)', apply: g => { g.storm = true; g.stormT = 3; } },
+  { icon: '🔥', name: 'Phoenix Heart', desc: 'A fallen tower rises with half its health and burns nearby enemies for 40% of their health. Recharges every 10 levels', apply: g => (g.phoenix = true) },
+  { icon: '🧙', name: 'Twin Sorcerer', desc: 'A second wizard joins you on the tower, dealing 60% of your damage', apply: g => (g.twin = true) },
+  { icon: '⏳', name: 'Time Warp', desc: 'Every 20 s, enemies nearly stop for 5 s', apply: g => { g.warp = true; g.warpCd = 3; g.warpT = 0; } },
   { icon: '👑', name: 'Golden Age', desc: '+50% coins and +25% XP', apply: g => { g.coinMul = 1.5; g.xpMul = (g.xpMul || 1) * 1.25; } },
-  { icon: '🏯', name: 'Titan Walls', desc: '+50% max health, and the tower slowly repairs itself', apply: g => { const add = Math.round(g.maxHp * 0.5); g.maxHp += add; g.towerHp += add; g.titan = true; } },
+  { icon: '🏯', name: 'Titan Walls', desc: '+50% max health, and the tower repairs 1% of its health every second', apply: g => { const add = Math.round(g.maxHp * 0.5); g.maxHp += add; g.towerHp += add; g.titan = true; } },
 ].map(u => ({ ...u, legendary: true }));
 
 export const isLegendaryLevel = n => (n >= 10 && n % 10 === 0) || (n === 5 && !!game.earlyLegend);   // tenth Crown: level 5 too

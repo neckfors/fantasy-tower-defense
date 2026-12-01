@@ -261,12 +261,12 @@ function volley(scene, shots) {
   });
 }
 
-// Twin Sorcerer: a matching volley at 40% damage. No on-hit extras, so it stays 40%.
+// Twin Sorcerer: a matching volley at 60% damage. No on-hit extras, so it stays 60%.
 function twinVolley(scene) {
-  const shots = pickShots(game.range, game.multi, dmgNow() * 0.4);
+  const shots = pickShots(game.range, game.multi, dmgNow() * 0.6);
   if (!shots.length) return;
   const staff = twinCast(shots[0].obj.position);
-  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.4, noSnipe: true, lite: true });
+  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.6, noSnipe: true, lite: true });
 }
 
 let shotN = 0;
