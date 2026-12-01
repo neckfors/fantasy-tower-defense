@@ -9,13 +9,13 @@ import { compactToggle } from './compact.js';
 // from the level-up upgrades, which are permanent for the run.
 const inRange = e => isAlive(e) && Math.hypot(e.obj.position.x, e.obj.position.z) <= game.range;
 const ITEMS = [
-  { icon: '🔧', name: 'Repair Tower', desc: 'Heal 50% of max HP', short: 'Heals half your HP', base: 50, use: g => (g.towerHp = Math.min(g.maxHp, g.towerHp + g.maxHp * 0.5)) },
-  { icon: '📯', name: 'Rally Cry', desc: '+50% damage for 30s', short: '+50% damage, 30s', base: 70, timer: 'rallyT', use: g => (g.rallyT = 30) },
-  { icon: '🔥', name: 'Rapid Fire', desc: '+100% fire rate for 30s', short: 'Shoot 2× as fast, 30s', base: 70, timer: 'rapidT', use: g => (g.rapidT = 30) },
-  { icon: '☄', name: 'Meteor Strike', desc: 'Meteors rain on every enemy in range for 5x damage', short: 'Hits all enemies in range', base: 90, can: () => enemies.some(inRange),
+  { icon: '🔧', name: 'Repair Tower', desc: 'Heals your tower for half of its health', short: 'Heals half your HP', base: 50, use: g => (g.towerHp = Math.min(g.maxHp, g.towerHp + g.maxHp * 0.5)) },
+  { icon: '📯', name: 'Rally Cry', desc: 'Your tower deals 50% more damage for 30 seconds. Buying it again adds 30 more seconds.', short: '+50% damage, 30s', base: 70, timer: 'rallyT', use: g => (g.rallyT = (g.rallyT || 0) + 30) },
+  { icon: '🔥', name: 'Rapid Fire', desc: 'Your tower shoots twice as fast for 30 seconds. Buying it again adds 30 more seconds.', short: 'Shoot 2× as fast, 30s', base: 70, timer: 'rapidT', use: g => (g.rapidT = (g.rapidT || 0) + 30) },
+  { icon: '☄', name: 'Meteor Strike', desc: 'A meteor falls on every enemy in range. Each one hits for 5 times your normal arrow damage.', short: 'Hits all enemies in range', base: 90, can: () => enemies.some(inRange),
     use: g => enemies.filter(inRange).forEach(e => meteor(e, Math.random() * 0.6, () => { damageEnemy(e, dmgNow() * 5, false, 'heavy', 'meteor'); sfx('boom'); shake(0.35); })) },
-  { icon: '❄', name: 'Frost Nova', desc: 'Slow all enemies by 60% for 8s', short: 'Slows all enemies, 8s', base: 60, timer: 'frostT', use: g => (g.frostT = 8) },
-  { icon: '🧱', name: 'Barricade', desc: 'Shield that absorbs 200 damage', short: 'Shield: blocks 200 damage', base: 80, use: g => (g.shield = (g.shield || 0) + 200) },
+  { icon: '❄', name: 'Frost Nova', desc: 'All enemies move 60% slower for 8 seconds. Buying it again adds 8 more seconds.', short: 'Slows all enemies, 8s', base: 60, timer: 'frostT', use: g => (g.frostT = (g.frostT || 0) + 8) },
+  { icon: '🧱', name: 'Barricade', desc: 'A shield that blocks the next 200 damage', short: 'Shield: blocks 200 damage', base: 80, use: g => (g.shield = (g.shield || 0) + 200) },
 ].map(it => ({ ...it, count: 0 }));
 const cost = it => Math.round(it.base * (1 + 0.25 * it.count) * (game.armouryMul || 1));
 

@@ -32,7 +32,7 @@ Browser-based 3D tower defense: one tower in the middle, enemies march in squads
 
 The tower shows them off: a red banner (1 Crown), golden trim (3), a golden top and flag (6) and a glowing halo (10).
 
-**Between waves:** everything timed stands still until the next wave starts: Arcane Storm and Time Warp countdowns, Rally Cry, Rapid Fire and Frost Nova time, Titan Walls repair and the Blizzard's snow. You can still buy from the Armoury; timed buffs bought in the break start counting with the next wave.
+**Between waves:** everything timed stands still until the next wave starts: Arcane Storm and Time Warp countdowns, Rally Cry, Rapid Fire and Frost Nova time, Titan Walls repair and the Blizzard's snow. You can still buy from the Armoury; buying a timed buff again adds its time on top (it doesn't reset). Meteor Strike is left out of the damage meter, because it's a one-off purchase and its share would only shrink as the run goes on; timed buffs bought in the break start counting with the next wave.
 
 **Bosses:** each Story chapter ends with its own boss: Goblin Ghoul, Brood Spider, Cave Troll, Bog Worm and the Giant Warlord. Endless goes through them in that order and then starts over. Each walks, attacks and dies with its own animations. A boss model is downloaded only just before it is needed.
 

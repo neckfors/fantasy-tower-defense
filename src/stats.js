@@ -22,6 +22,8 @@ export const stats = { total: 0, biggest: { src: '', dmg: 0 }, by: {}, waves: {}
 
 export function record(src, dmg, killed) {
   if (!src || !(dmg > 0)) return;
+  // Meteor Strike is a one-off purchase, not a tower power: it stays out of the total, the shares and the lists
+  if (src === 'meteor') { const m = stats.by.meteor || (stats.by.meteor = { dmg: 0, kills: 0, big: 0, first: game.wave || 1 }); m.dmg += dmg; return; }
   const s = stats.by[src] || (stats.by[src] = { dmg: 0, kills: 0, big: 0, first: game.wave || 1 });
   s.dmg += dmg; stats.total += dmg;
   if (killed) s.kills++;
@@ -30,4 +32,4 @@ export function record(src, dmg, killed) {
 }
 export const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(Math.round(n));
 export const share = d => stats.total ? Math.round(d / stats.total * 1000) / 10 : 0;
-export const rows = () => Object.entries(stats.by).map(([id, s]) => ({ id, ...SOURCES[id], ...s })).sort((a, b) => b.dmg - a.dmg);
+export const rows = () => Object.entries(stats.by).filter(([id]) => id !== 'meteor').map(([id, s]) => ({ id, ...SOURCES[id], ...s })).sort((a, b) => b.dmg - a.dmg);
