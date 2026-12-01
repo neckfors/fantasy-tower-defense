@@ -58,7 +58,7 @@ export const UPGRADES = [...MORE,
 
 // Legendary upgrades: each can be taken once, offered only at levels 10, 20, 30, 40...
 export const LEGENDARY = [
-  { icon: '🌩', name: 'Arcane Storm', desc: 'Every 15 s, lightning strikes every enemy in range. Each hit deals as much damage as your tower deals in 1 second, plus 10% of that enemy’s health (bosses lose up to 9%)', apply: g => { g.storm = true; g.stormT = 3; } },
+  { icon: '🌩', name: 'Arcane Storm', desc: 'Every 18 s, lightning strikes every enemy in range (not bosses). Each hit deals as much damage as your tower deals in 1 second, plus 5% of that enemy’s health', apply: g => { g.storm = true; g.stormT = 3; } },
   { icon: '🔥', name: 'Phoenix Heart', desc: 'A fallen tower rises with half its health and burns nearby enemies for 40% of their health. Recharges every 10 levels', apply: g => (g.phoenix = true) },
   { icon: '🧙', name: 'Twin Sorcerer', desc: 'A second wizard joins you on the tower, dealing 60% of your damage', apply: g => (g.twin = true) },
   { icon: '⏳', name: 'Time Warp', desc: 'Every 20 s, enemies nearly stop for 5 s', apply: g => { g.warp = true; g.warpCd = 3; g.warpT = 0; } },
