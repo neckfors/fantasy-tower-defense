@@ -5,7 +5,7 @@ import { SHOP } from './shop.js';
 // "Start a new dynasty": resets the Shop and story, pays Crowns (1 per 10 waves reached, +2 for the story)
 // and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynBest (best wave
 // since the last reset), storyDone (story finished since the last reset).
-export const UNLOCK_WAVE = 15;
+export const UNLOCK_WAVE = 20;
 const WAVES_PER_CROWN = 10, STORY_CROWNS = 2;
 
 // what each of the first ten Crowns unlocks; every Crown after that gives +5% damage and +5% emeralds
@@ -79,7 +79,7 @@ export function refreshDynastyMenu() {
   $('m-dyn').classList.toggle('ready', o.unlocked);
   $('m-dyn').classList.toggle('locked', !o.unlocked);
   $('m-dyn').querySelector('.ic').textContent = o.unlocked ? '👑' : '🔒';
-  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : `Reach wave ${UNLOCK_WAVE} to unlock`;
+  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : `Finish chapter 2 to unlock`;
   $('m-dyn-state').textContent = o.unlocked ? `+${o.total} Crowns ready` : o.best ? `Best so far: wave ${o.best}` : '';
 }
 
@@ -90,7 +90,7 @@ function render() {
   $('dyntitle').textContent = o.unlocked ? 'Start a new dynasty?' : 'New Dynasty';
   $('dynsub').textContent = o.unlocked
     ? 'Play the whole game again from the start, and win 👑 Crowns. Crowns make you stronger in every game after that, forever!'
-    : `Reach wave ${UNLOCK_WAVE} in Endless (or in the story from chapter 1) to unlock this. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
+    : `Finish chapter 2 (wave 20) to unlock this. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
     <div class="dynbox lose"><b>You start over</b><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
