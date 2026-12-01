@@ -26,10 +26,15 @@ function status(name) {
   if (name === 'Phoenix Heart') return game.phoenix ? ['Ready', 'ready', 1] : [`Used ↻ lv ${nextLegendary()}`, 'used', 0];
   return ['On', 'on', 0];
 }
+let ldTick = -1, ldCache = {};
 function updateLegs(list) {
+  const tk = Math.floor(performance.now() / 1000);
+  if (tk !== ldTick) { ldTick = tk; ldCache = {}; }
   const html = list.map(u => {
     const [text, cls, full] = status(u.name);
-    return `<div class="pu leg ${cls}" title="${u.desc}" style="--full:${Math.round(full * 50) * 2}%"><span>${u.icon}</span><span class="n">${u.name}</span><span class="st">${text}</span></div>`;
+    const sid = Object.keys(SOURCES).find(k => SOURCES[k].power === u.name), d = sid && stats.by[sid]?.dmg;
+    const dealt = !sid ? '' : ldCache[u.name] ||= `<small class="ld">${d ? `Dealt ${fmt(d)} damage (${share(d)}%)` : 'No damage yet'}</small>`;
+    return `<div class="pu leg ${cls}" title="${u.desc}" style="--full:${Math.round(full * 50) * 2}%"><span>${u.icon}</span><span class="n">${u.name}${dealt}</span><span class="st">${text}</span></div>`;
   }).join('');
   if (html !== lastLegs) legs.innerHTML = lastLegs = html;
 }

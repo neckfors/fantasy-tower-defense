@@ -1,6 +1,6 @@
 import { waveFx, levelFx } from './fx.js';
 import { stats, SOURCES, rows, share, fmt } from './stats.js';
-import { offer, UNLOCK_WAVE } from './dynasty.js';
+import { offer, openDynasty, UNLOCK_WAVE } from './dynasty.js';
 import { game, nextLegendary } from './game.js';
 import { sfx } from './audio.js';
 import { pickStars } from './upgrades-more.js';
@@ -89,9 +89,11 @@ export function showGameOver() {
     + (kill.kills ? line('Most kills', `${kill.icon} ${kill.name} (${kill.kills})`) : '') + line('Biggest hit', `${SOURCES[big.src].icon} ${SOURCES[big.src].name} ${fmt(big.dmg)}`) : '';
   const o = offer();
   $('godyn').innerHTML = o.unlocked
-    ? `<h3>👑 You can start a New Dynasty!</h3><p>You reached wave ${o.best}, so you can start over from the main menu for <b>${o.total} Crown${o.total === 1 ? '' : 's'}</b>. Crowns are permanent bonuses (more damage, emeralds, extra powers).</p>`
-      + `<p>It resets your emeralds, Shop bonuses and story progress. Emeralds you already <b>spent in the Shop are not wasted</b>: they still count (100 emeralds = 1 Crown, the rest is saved for the next one).</p><p class="gohint">Main menu → 👑 New Dynasty</p>`
-    : `<p class="gohint">👑 Reach wave ${UNLOCK_WAVE} to unlock New Dynasty: start over for permanent Crowns.${o.best ? ` Your best: wave ${o.best}.` : ''}</p>`;
+    ? `<h3>👑 You can start a New Dynasty!</h3><p>You got to wave ${o.best}! Now you can play from the very start again and win <b>${o.total} 👑 Crown${o.total === 1 ? '' : 's'}</b>. Crowns make you stronger in every game, forever.</p>
+      <p>You lose your emeralds and Shop upgrades, but emeralds you spent in the Shop still count towards Crowns.</p><button class="card" id="godynbtn"><b>👑 Start a New Dynasty</b></button>`
+    : `<p class="gohint">👑 Get to wave ${UNLOCK_WAVE} to unlock New Dynasty: start over and win Crowns that make you stronger forever.${o.best ? ` Your best: wave ${o.best}.` : ''}</p>`;
+  if (o.unlocked) $('godynbtn').onclick = () => openDynasty('gameover');
+  $('restart').firstElementChild.textContent = o.unlocked ? 'Try again (no dynasty)' : 'Try again';
   $('gameover').hidden = false;
 }
 $('restart').onclick = () => location.reload();

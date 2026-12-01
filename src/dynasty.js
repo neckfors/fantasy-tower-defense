@@ -89,27 +89,32 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function render() {
   const o = offer(), after = o.have + (o.unlocked ? o.total : 0);
   $('dyntitle').textContent = o.unlocked ? 'Start a new dynasty?' : 'New Dynasty';
-  $('dynsub').textContent = o.unlocked ? `Your best run: wave ${o.best}. A dynasty is a fresh start that pays you permanent Crowns. Emeralds you spent in the Shop still count towards them.`
-    : `Reach wave ${UNLOCK_WAVE} in Endless, or in a Story run from chapter 1. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
-  const gems = [`${o.unspent} unspent`, `${o.spent} spent in the Shop`, o.saved ? `${o.saved} saved earlier` : ''].filter(Boolean).join(' + ');
+  $('dynsub').textContent = o.unlocked
+    ? 'Play the whole game again from the start, and win 👑 Crowns. Crowns make you stronger in every game after that, forever!'
+    : `Reach wave ${UNLOCK_WAVE} in Endless (or in the story from chapter 1) to unlock this. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
+  const gems = [`${o.unspent} you hold`, `${o.spent} you spent in the Shop`, o.saved ? `${o.saved} saved from before` : ''].filter(Boolean).join(' + ');
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
-    <div class="dynbox lose"><b>You lose</b><span>💎 ${plural(o.unspent, 'emerald')}</span><span>🛒 ${plural(o.shopLevels, 'Shop bonus level')}</span><span>🗺 Story progress (chapter ${o.chapter})</span></div>
-    <div class="dynbox gain"><b>You gain ${plural(o.total, 'Crown')}</b><span>⚔ ${o.waveCrowns} for your best run</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}
-      <span>💎 ${o.gemCrowns} from emeralds (unspent and spent)</span><small>${gems}. ${o.left}/${GEMS_PER_CROWN} stay towards the next one.</small></div>
-    <div class="dynbox keep"><b>You keep</b><span>👑 Crowns you already have</span><span>∞ Best Endless wave</span><span>🔊 Sound and display settings</span></div>`;
+    <div class="dynbox lose"><b>You start over</b><span>💎 Your ${plural(o.unspent, 'emerald')} go away</span><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
+    <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.waveCrowns} for reaching wave ${o.best}</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}
+      <span>💎 ${o.gemCrowns} for your emeralds</span><small>Emeralds you already spent in the Shop still count! Every 100 = 1 Crown (${gems}). ${o.left}/${GEMS_PER_CROWN} are saved for the next Crown.</small></div>
+    <div class="dynbox keep"><b>You keep</b><span>👑 All your Crowns</span><span>∞ Your best Endless wave</span><span>🔊 Your settings</span></div>`;
   $('dynlist').innerHTML = REWARDS.map((text, i) => {
     const n = i + 1, cls = n <= o.have ? 'have' : n <= after ? 'new' : '';
     return `<li class="${cls}"><b>👑 ${n}</b><span>${text}</span><em>${cls === 'have' ? '✔ Yours' : cls === 'new' ? 'New!' : ''}</em></li>`;
   }).join('') + `<li class="${after > REWARDS.length ? 'new' : ''}"><b>👑 11+</b><span>Each: 5% more damage and emeralds</span><em></em></li>`;
   $('dynhold').hidden = $('dynnote').hidden = !o.unlocked;
-  $('dynback').firstElementChild.textContent = o.unlocked ? 'Keep playing' : 'Back';
+  $('dynback').firstElementChild.textContent = o.unlocked ? 'No, go back' : 'Back';
 }
+
+// opened from the main menu or from the game-over screen; "go back" returns to where you came from
+let backTo = 'menu';
+export function openDynasty(from) { backTo = from; render(); $(from).hidden = true; $('dynasty').hidden = false; }
 
 export function initDynastyMenu(click) {
   refreshDynastyMenu();
-  $('m-dyn').onclick = () => { click(); render(); $('menu').hidden = true; $('dynasty').hidden = false; };
-  $('dynback').onclick = () => { click(); $('dynasty').hidden = true; $('menu').hidden = false; };
+  $('m-dyn').onclick = () => { click(); openDynasty('menu'); };
+  $('dynback').onclick = () => { click(); $('dynasty').hidden = true; $(backTo).hidden = false; };
 
   // hold for 2 seconds, so a stray tap can't wipe anything
   const btn = $('dynhold');
