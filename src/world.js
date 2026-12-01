@@ -69,6 +69,14 @@ export function setTheme(scene, { ground, sky }) {
 
 export function setDay(on) { day = on; paintSky(); }
 
+// zoomed out, the fog moves back with the camera so the arena never disappears into it
+const fogBase = { near: 45, far: 110, d: 56 };
+export function fogFollow(camDist) {
+  fogBase.d = camDist;
+  const extra = Math.max(0, camDist - 56);
+  sceneRef.fog.near = fogBase.near + extra; sceneRef.fog.far = fogBase.far + extra * 1.5;
+}
+
 // by night the chapter's sky colour; by day a bright sky that keeps a hint of it
 function paintSky() {
   const night = new THREE.Color(theme.sky);
@@ -80,7 +88,8 @@ function paintSky() {
   }
   sceneRef.background.copy(horizon);
   sceneRef.fog.color.copy(horizon);
-  sceneRef.fog.near = day ? 100 : 45; sceneRef.fog.far = day ? 220 : 110;
+  fogBase.near = day ? 100 : 45; fogBase.far = day ? 220 : 110;
+  fogFollow(fogBase.d);
   themeSky.horizon.value.copy(horizon);
   themeSky.top.value.copy(top);
   stars.visible = !day; sunDisc.visible = day;

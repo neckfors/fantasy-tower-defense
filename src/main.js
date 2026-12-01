@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildWorld, animateFlag, onThemeChange } from './world.js';
+import { buildWorld, animateFlag, onThemeChange, fogFollow } from './world.js';
 import { initPortals, updatePortals } from './portals.js';
 import { initScenery, themeScenery, updateScenery } from './scenery.js';
 import { initPost } from './post.js';
@@ -217,6 +217,7 @@ renderer.setAnimationLoop(() => {
   const sk = shakeStep(frame);
   camera.position.add(sk);
   updateGhosts(camera.position);
+  fogFollow(camera.position.distanceTo(controls.target));
   renderer.shadowMap.autoUpdate = false;      // shadows are redrawn every other frame: half the shadow cost, not noticeable
   renderer.shadowMap.needsUpdate = (shadowTick++ & 1) === 0;
   composer.render();
