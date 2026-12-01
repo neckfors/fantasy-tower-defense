@@ -28,7 +28,7 @@ export function updateWaves(dt, scene, ui) {
     }
     return;
   }
-  const hp = (24 + game.wave * 4) * (1 + 0.05 * wavesPast());   // normal enemy base health
+  const hp = (24 + game.wave * 4) * (1 + 0.08 * wavesPast() + 0.004 * wavesPast() ** 2);   // normal enemy base health
   if (w.boss) {                                   // boss arrives first, with the usual crowd
     w.boss = false;
     const door = bossPortal();
