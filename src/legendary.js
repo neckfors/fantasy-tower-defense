@@ -8,7 +8,7 @@ import { banner } from './ui.js';
 import { sfx } from './audio.js';
 
 // The effects of the legendary upgrades that act on their own during a battle.
-export const STORM_EVERY = 12, WARP_EVERY = 20, WARP_TIME = 5;
+export const STORM_EVERY = 15, WARP_EVERY = 20, WARP_TIME = 5;
 const PHOENIX_R = 20;
 const stormMat = new THREE.LineBasicMaterial({ color: 0xd9b8ff });
 const BASE = new THREE.Vector3(0, 0.3, 0);
@@ -37,8 +37,8 @@ export function updateLegendary(dt, scene) {
       if (!list.length) game.stormT = 0.5;           // stays charged until there is something to hit
       else {
         game.stormT = STORM_EVERY;
-        // one and a half seconds of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
-        const dmg = Math.max(dmgNow() * 3, dmgNow() * rateNow() * game.multi * 1.5);
+        // one second of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
+        const dmg = Math.max(dmgNow() * 2, dmgNow() * rateNow() * game.multi);
         for (const e of list) {
           const dmg2 = e.type === 'boss' ? Math.min(dmg, e.maxHp * 0.06) + e.maxHp * 0.03 : dmg + e.maxHp * 0.10;   // bosses lose at most 9%
           const p = e.obj.position, hit = new THREE.Vector3(p.x, p.y + 1.2, p.z);
