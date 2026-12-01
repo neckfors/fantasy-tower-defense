@@ -37,10 +37,10 @@ export function updateLegendary(dt, scene) {
       if (!list.length) game.stormT = 0.5;           // stays charged until there is something to hit
       else {
         game.stormT = STORM_EVERY;
-        // two seconds of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
-        const dmg = Math.max(dmgNow() * 4, dmgNow() * rateNow() * game.multi * 2);
+        // one and a half seconds of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
+        const dmg = Math.max(dmgNow() * 3, dmgNow() * rateNow() * game.multi * 1.5);
         for (const e of list) {
-          const dmg2 = e.type === 'boss' ? Math.min(dmg, e.maxHp * 0.12) + e.maxHp * 0.06 : dmg + e.maxHp * 0.25;   // bosses lose at most 18%
+          const dmg2 = e.type === 'boss' ? Math.min(dmg, e.maxHp * 0.06) + e.maxHp * 0.03 : dmg + e.maxHp * 0.10;   // bosses lose at most 9%
           const p = e.obj.position, hit = new THREE.Vector3(p.x, p.y + 1.2, p.z);
           const sky = new THREE.Vector3(p.x + (Math.random() - 0.5) * 5, 30, p.z + (Math.random() - 0.5) * 5);
           arc(scene, sky, hit, stormMat, 0.35); arc(scene, sky, hit, stormMat, 0.25);

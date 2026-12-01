@@ -5,7 +5,7 @@ import { SHOP } from './shop.js';
 // "Start a new dynasty": resets the Shop and story, pays Crowns (1 per 10 waves reached, +2 for the story)
 // and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynBest (best wave
 // since the last reset), storyDone (story finished since the last reset).
-export const UNLOCK_WAVE = 20;
+export const UNLOCK_WAVE = 15;
 const WAVES_PER_CROWN = 10, STORY_CROWNS = 2;
 
 // what each of the first ten Crowns unlocks; every Crown after that gives +5% damage and +5% emeralds
