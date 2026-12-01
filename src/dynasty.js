@@ -124,4 +124,12 @@ export function initDynastyMenu(click) {
   btn.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(); } };
   btn.onkeyup = stop;
   btn.oncontextmenu = e => e.preventDefault();       // a long press on touch screens would open a menu
+
+  // full reset: erases every save (Crowns, Shop, emeralds, story, records); only sound and display settings stay
+  const rb = $('m-reset');
+  let rt = 0;
+  const rstop = () => { clearTimeout(rt); rt = 0; rb.classList.remove('holding'); };
+  rb.onpointerdown = e => { if (e.button === 0 && !rt) { rb.classList.add('holding'); rt = setTimeout(() => { try { localStorage.removeItem('ftd-save'); } catch {} location.reload(); }, 3000); } };
+  rb.onpointerup = rb.onpointerleave = rb.onpointercancel = rb.onblur = rstop;
+  rb.oncontextmenu = e => e.preventDefault();
 }

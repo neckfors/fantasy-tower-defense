@@ -6,6 +6,8 @@ Browser-based 3D tower defense: one tower in the middle, enemies march in squads
 
 **New:** coins and emeralds hop out of dead enemies and fly to the tower; spell effects (glowing arrow trails, jagged chain lightning, flames, meteors, frost nova, shield dome); pause with P/Esc or the button; Story mode lets you start from any chapter you have reached; bars never cover menus. Enemies hidden behind the tower or trees show as shadowy purple silhouettes; camera shake, level-up and wave rings, death poofs, fireworks on chapter clear; many new procedural sounds (spells, lightning, coins, gems, shield, pause, fanfare). Generative ambient music (mute with M).
 
+**Erase all progress:** the main menu has a small "Hold 3 s to erase ALL progress" button. It wipes Crowns, Shop, emeralds, story progress and records (no Crowns for it); only sound and display settings stay.
+
 **Game speed:** the ▶ button (or F) cycles through 1×, 2×, 3× and 4×.
 
 **Damage meter:** the power panel has a Damage tab showing what every source (arrows, crits, Tesla, Storm, burn, knights, meteors...) has really dealt this run, with its share of the total and damage per wave. Level-up cards for upgrades you own show their damage so far, and the game-over screen shows a run summary. Legendary powers in the panel show their damage too. If you reached wave 20 (finished chapter 2), the game-over screen offers "Start a New Dynasty" or "Try again (no dynasty)", with a short kid-friendly explanation (Crowns make you stronger forever and what resets; the emeralds you spent in the Shop are given back).
