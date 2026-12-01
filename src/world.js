@@ -80,7 +80,7 @@ function paintSky() {
   }
   sceneRef.background.copy(horizon);
   sceneRef.fog.color.copy(horizon);
-  sceneRef.fog.near = day ? 65 : 45; sceneRef.fog.far = day ? 160 : 110;
+  sceneRef.fog.near = day ? 100 : 45; sceneRef.fog.far = day ? 220 : 110;
   themeSky.horizon.value.copy(horizon);
   themeSky.top.value.copy(top);
   stars.visible = !day; sunDisc.visible = day;

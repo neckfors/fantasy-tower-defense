@@ -4,7 +4,7 @@ const LEVELS = [
   { ratio: 1.5, bloom: true, shadow: 2048 },
   { ratio: 1, bloom: true, shadow: 1024 },
   { ratio: 0.85, bloom: false, shadow: 1024 },
-  { ratio: 0.7, bloom: false, shadow: 0 },
+  { ratio: 0.85, bloom: false, shadow: 0 },
 ];
 let level = 0, time = 0, frames = 0, before = 0, done = false, apply = () => {};
 
