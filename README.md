@@ -44,7 +44,7 @@ The tower shows them off: a red banner (1 Crown), golden trim (3), a golden top 
 
 **Balance:** damage per upgrade was measured and evened out (Baby Dragons and Spike Wall weaker, Elf Archers and Fire Arrows stronger, Shadow Knights and Fire Arrows capped at 3 levels). Big enemies have less health and level-ups come more often. After wave 10, normal enemies get 5% more health and 3% more damage for every wave, on top of the usual growth. Boss health grows from 32 to 40 (wave 30) times a peasant's health on the same wave, and boss damage rises 1.5% per wave. A later Story chapter picked from the menu starts this extra growth at that chapter, since the tower is new.
 
-**Performance:** if the game runs slowly it lowers resolution, glow and shadows step by step (and goes back to full quality if that does not make it any faster). Each humanoid enemy is drawn as one mesh. Trees and standing stones are instanced, shadows refresh every other frame, and the see-through silhouette is only drawn for enemies the tower actually hides. By day the fog starts further out, and the automatic quality drop never goes below 85% resolution.
+**Performance:** if the game runs slowly it lowers resolution, glow and shadows step by step (and goes back to full quality if that does not make it any faster). Each humanoid enemy is drawn as one mesh. Trees and standing stones are instanced, shadows refresh every other frame, and the see-through silhouette is only drawn for enemies the tower actually hides. By day the fog starts further out, and the automatic quality drop never goes below 85% resolution. Enemies far from the camera animate every other frame.
 
 **Phones and tablets:** on upright phones the Armoury sits at the bottom in two columns (three in the compact view).
 

@@ -51,8 +51,11 @@ const free = obj => obj.traverse(n => n.skeleton?.dispose());
 // The silhouette pass draws every enemy a second time, so only enemies the tower actually hides
 // (camera -> enemy line passes through the tower) are put on its layer.
 const TW_R = 4.8, TW_H = 14.5;
+const FAR_R2 = 45 * 45;
+let camX = 0, camZ = 0;
 export function updateGhosts(cam) {
   const cx = cam.x, cz = cam.z;
+  camX = cx; camZ = cz;
   for (const e of enemies) {
     if (e.state === 'dead') continue;
     const p = e.obj.position, dx = p.x - cx, dz = p.z - cz, len2 = dx * dx + dz * dz || 1;
@@ -169,7 +172,10 @@ export function updateEnemies(dt, scene) {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     const edt = game.warpT > 0 && e.state !== 'dead' ? dt * 0.12 : dt;     // Time Warp: nearly frozen in time
-    e.mixer.update(edt);
+    // far-away walkers animate every 2nd frame (with the time they missed), which is not noticeable at that size
+    const q = e.obj.position, fx = q.x - camX, fz = q.z - camZ;
+    if (e.state === 'walk' && fx * fx + fz * fz > FAR_R2 && (e.skip = !e.skip)) e.acc = (e.acc || 0) + edt;
+    else { e.mixer.update(edt + (e.acc || 0)); e.acc = 0; }
     if (e.flash > 0) e.flash -= dt;
     if (e.slowT > 0) e.slowT -= dt;
     const alive = e.state !== 'dead';          // status colour: hit, ice, poison, fire
