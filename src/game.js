@@ -11,6 +11,7 @@ export const game = {
 export const wavesPast = () => Math.max(0, game.wave - (game.rampFrom ?? 10));
 
 export function damageTower(n) {
+  n = Math.min(n, game.maxHp * 0.05);   // no single hit takes more than 5% of max HP, so late giants and bosses can't one-shot a big tower
   if (game.over || game.god) return;   // (game.picks counts chosen upgrades by name)
   if (game.shield > 0) { const a = Math.min(game.shield, n); game.shield -= a; n -= a; game.shieldFlash = 0.15; if (n <= 0) return; }   // Barricade
   if (game.wind && game.towerHp - n <= 0) { game.wind = false; game.towerHp = game.maxHp * 0.25; return; }   // Second Wind

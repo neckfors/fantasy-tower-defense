@@ -103,7 +103,7 @@ export function spawnEnemy(scene, typeKey, baseHp, portal = randomPortal()) {
   walk.play();
 
   const hp = baseHp * t.hp;
-  const dmg = Math.round(t.dmg * (1 + (typeKey === 'boss' ? 0.015 : 0.03) * wavesPast()));
+  const dmg = Math.round(t.dmg * (1 + (typeKey === 'boss' ? 0.01 : 0.02) * wavesPast()));
   const e = { type: typeKey, t, obj, mixer, walk, mats, clip, hp, maxHp: hp, dmg, state: 'walk', timer: 0, atk: 0, flash: 0, tint: 0, size, emerging: EMERGE, speed: rnd(t.speed), xp: t.xp };
   scene.add(obj);
   enemies.push(e);
