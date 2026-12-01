@@ -3,7 +3,7 @@ import { load, save } from './modes.js';
 import { SHOP } from './shop.js';
 
 // "Start a new dynasty": resets the Shop and story, pays Crowns (1 per 10 waves reached, +2 for the story)
-// and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynBest (best wave
+// and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynEndless (best Endless wave
 // since the last reset), storyDone (story finished since the last reset).
 export const UNLOCK_WAVE = 20;
 const WAVES_PER_CROWN = 10, STORY_CROWNS = 2;
@@ -23,11 +23,9 @@ export const REWARDS = [
 ];
 
 export const crowns = () => load().crowns || 0;
-// the first time, an Endless record from before dynasties counts too
-const dynBest = () => { const s = load(); return s.dynBest ?? s.best ?? 0; };
-
-// called as each wave starts; only runs that began at wave 1 count (a menu-picked later chapter doesn't)
-export function recordDynastyWave() { if (game.fromStart && game.wave > dynBest()) save({ dynBest: game.wave }); }
+// best Endless wave in this dynasty (resets with it); called as each wave starts
+const dynEndless = () => load().dynEndless || 0;
+export function recordDynastyWave() { if (game.mode === 'endless' && game.wave > dynEndless()) save({ dynEndless: game.wave }); }
 
 // at the start of a run, after the Shop bonuses (not for the next story chapter: it is the same run)
 export function applyCrowns() {
@@ -51,14 +49,15 @@ const spentInShop = () => {
   return sum;
 };
 
-// what a reset would give right now
+// what a reset would give right now: 1 Crown per story chapter cleared, +2 for the whole story,
+// and 1 per 10 waves of Endless
 export function offer() {
-  const s = load(), best = dynBest(), spent = spentInShop();
-  const waveCrowns = best >= UNLOCK_WAVE ? Math.floor(best / WAVES_PER_CROWN) : 0;
-  const story = s.storyDone ? STORY_CROWNS : 0;
+  const s = load(), spent = spentInShop();
+  const chapters = Math.min(Math.max((s.unlocked || 1) - 1, 0), 5), story = s.storyDone ? STORY_CROWNS : 0;
+  const endlessWave = dynEndless(), endlessCrowns = Math.floor(endlessWave / WAVES_PER_CROWN);
   return {
-    best, unlocked: best >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, waveCrowns, story,
-    total: waveCrowns + story, have: s.crowns || 0,
+    unlocked: chapters >= 2 || endlessWave >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, chapters, story, endlessWave, endlessCrowns,
+    total: chapters + story + endlessCrowns, have: s.crowns || 0,
     shopLevels: Object.values(s.shop || {}).reduce((a, b) => a + b, 0), chapter: Math.min(s.unlocked || 1, 5),
   };
 }
@@ -66,7 +65,7 @@ export function offer() {
 function startDynasty() {
   const o = offer();
   if (!o.unlocked) return;
-  save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, dynBest: 0, storyDone: false });
+  save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, dynEndless: 0, storyDone: false });
   location.reload();
 }
 
@@ -79,8 +78,8 @@ export function refreshDynastyMenu() {
   $('m-dyn').classList.toggle('ready', o.unlocked);
   $('m-dyn').classList.toggle('locked', !o.unlocked);
   $('m-dyn').querySelector('.ic').textContent = o.unlocked ? '👑' : '🔒';
-  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : `Finish chapter 2 to unlock`;
-  $('m-dyn-state').textContent = o.unlocked ? `+${o.total} Crowns ready` : o.best ? `Best so far: wave ${o.best}` : '';
+  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : 'Finish chapter 2 (or Endless wave 20)';
+  $('m-dyn-state').textContent = o.unlocked ? `+${o.total} Crowns ready` : o.chapters ? `${o.chapters} chapter${o.chapters > 1 ? 's' : ''} cleared` : '';
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -90,12 +89,12 @@ function render() {
   $('dyntitle').textContent = o.unlocked ? 'Start a new dynasty?' : 'New Dynasty';
   $('dynsub').textContent = o.unlocked
     ? 'Play the whole game again from the start, and win 👑 Crowns. Crowns make you stronger in every game after that, forever!'
-    : `Finish chapter 2 (wave 20) to unlock this. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
+    : `Finish chapter 2 in Story, or reach wave 20 in Endless, to unlock this. ${o.chapters ? `Chapters cleared: ${o.chapters}.` : ''}`;
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
     <div class="dynbox lose"><b>You start over</b><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
-    <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.waveCrowns} for reaching wave ${o.best}</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}
-      <small>Every 10 waves you reached = 1 Crown.</small></div>
+    <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.chapters} for the chapters you cleared</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}<span>∞ ${o.endlessCrowns} for Endless (best wave ${o.endlessWave})</span>
+      <small>1 Crown for each Story chapter, +2 for finishing all 5, and 1 for every 10 waves in Endless.</small></div>
     <div class="dynbox keep"><b>You keep</b><span>👑 All your Crowns</span><span>💎 All your emeralds (${o.unspent + o.spent}, Shop ones given back)</span><span>∞ Your best Endless wave</span><span>🔊 Your settings</span></div>`;
   $('dynlist').innerHTML = REWARDS.map((text, i) => {
     const n = i + 1, cls = n <= o.have ? 'have' : n <= after ? 'new' : '';

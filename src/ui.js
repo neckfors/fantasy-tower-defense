@@ -89,9 +89,9 @@ export function showGameOver() {
     + (kill.kills ? line('Most kills', `${kill.icon} ${kill.name} (${kill.kills})`) : '') + line('Biggest hit', `${SOURCES[big.src].icon} ${SOURCES[big.src].name} ${fmt(big.dmg)}`) : '';
   const o = offer();
   $('godyn').innerHTML = o.unlocked
-    ? `<h3>👑 You can start a New Dynasty!</h3><p>You got to wave ${o.best}! Now you can play from the very start again and win <b>${o.total} 👑 Crown${o.total === 1 ? '' : 's'}</b>. Crowns make you stronger in every game, forever.</p>
+    ? `<h3>👑 You can start a New Dynasty!</h3><p>Great job! Now you can play from the very start again and win <b>${o.total} 👑 Crown${o.total === 1 ? '' : 's'}</b>. Crowns make you stronger in every game, forever.</p>
       <p>Your Shop upgrades reset, but you get all the emeralds you spent back to buy them again.</p>`
-    : `<p class="gohint">👑 Finish chapter 2 (wave 20) to unlock New Dynasty: start over and win Crowns that make you stronger forever.${o.best ? ` Your best: wave ${o.best}.` : ''}</p>`;
+    : `<p class="gohint">👑 Finish chapter 2 (or reach wave 20 in Endless) to unlock New Dynasty: start over and win Crowns that make you stronger forever.</p>`;
   $('godynbtn')?.remove();
   if (o.unlocked) {
     const b = document.createElement('button');
