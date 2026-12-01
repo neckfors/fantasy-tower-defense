@@ -3,7 +3,7 @@ import { MORE } from './upgrades-more.js';
 export const game = {
   wave: 0, towerHp: 500, maxHp: 500,
   dmg: 12, rate: 1.5, range: 26, multi: 1,
-  xp: 0, level: 1, xpNeed: 20, kills: 0,
+  xp: 0, level: 1, xpNeed: 26, kills: 0,
   leveling: false, over: false, picks: {},
 };
 
@@ -35,7 +35,7 @@ export function checkLevel() {
   if (!game.leveling && game.xp >= game.xpNeed) {
     game.xp -= game.xpNeed;
     game.level++;
-    game.xpNeed = Math.round(game.xpNeed * 1.22);
+    game.xpNeed = Math.round(game.xpNeed * 1.25);
     game.leveling = true;
     if (isLegendaryLevel(game.level) && game.picks['Phoenix Heart']) game.phoenix = true;   // a used Phoenix Heart comes back
   }

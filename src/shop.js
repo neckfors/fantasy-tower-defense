@@ -10,11 +10,11 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const write = o => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...o })); } catch {} };
 
 export const SHOP = [
-  { id: 'hp', icon: '🧱', name: 'Stronger Foundations', desc: '+50 starting max HP', max: 5, base: 3 },
-  { id: 'dmg', icon: '🗡', name: 'Sharpened Tips', desc: '+5% starting damage', max: 5, base: 4 },
-  { id: 'rate', icon: '🏹', name: "Fletcher's Craft", desc: '+5% starting fire rate', max: 5, base: 4 },
+  { id: 'hp', icon: '🧱', name: 'Stronger Foundations', desc: '+100 starting max HP', max: 5, base: 3 },
+  { id: 'dmg', icon: '🗡', name: 'Sharpened Tips', desc: '+15% starting damage', max: 5, base: 4 },
+  { id: 'rate', icon: '🏹', name: "Fletcher's Craft", desc: '+10% starting fire rate', max: 5, base: 4 },
   { id: 'range', icon: '🔭', name: 'Far Sight', desc: '+4% starting range', max: 5, base: 3 },
-  { id: 'xp', icon: '📖', name: 'Quick Learner', desc: '+8% XP', max: 5, base: 5 },
+  { id: 'xp', icon: '📖', name: 'Quick Learner', desc: '+10% XP', max: 5, base: 5 },
   { id: 'gold', icon: '💎', name: 'Gem Hunter', desc: '+2% emerald drop chance', max: 5, base: 5 },
   { id: 'volley', icon: '🎯', name: 'Early Volley', desc: 'Start with 2 arrows per shot', max: 1, base: 25 },
   { id: 'wind', icon: '💫', name: 'Second Wind', desc: 'Survive one lethal hit per run (back to 25% HP)', max: 1, base: 30 },
@@ -48,11 +48,11 @@ export function buy(it) {
 
 export function applyShop() {          // at the start of a run
   const L = lvl;
-  game.maxHp += 50 * L('hp'); game.towerHp = game.maxHp;
-  game.dmg *= 1 + 0.05 * L('dmg');
-  game.rate *= 1 + 0.05 * L('rate');
+  game.maxHp += 100 * L('hp'); game.towerHp = game.maxHp;
+  game.dmg *= 1 + 0.15 * L('dmg');
+  game.rate *= 1 + 0.10 * L('rate');
   addRange(game, 1 + 0.04 * L('range'));
-  game.xpMul = 1 + 0.08 * L('xp');
+  game.xpMul = 1 + 0.10 * L('xp');
   if (L('volley')) game.multi = 2;
   game.wind = !!L('wind');
   game.coins = 0; game.runEmeralds = 0; game.gems = emeralds();

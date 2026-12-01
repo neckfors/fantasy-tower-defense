@@ -2,11 +2,11 @@ import { game } from './game.js';
 import { load, save } from './modes.js';
 import { SHOP } from './shop.js';
 
-// "Start a new dynasty": wipes emeralds, Shop bonuses and story progress, and pays Crowns for it.
-// Save keys in 'ftd-save': crowns, treasury (emeralds towards the next Crown), dynBest (best wave since
-// the last reset), storyDone (story finished since the last reset).
+// "Start a new dynasty": resets the Shop and story, pays Crowns (1 per 10 waves reached, +2 for the story)
+// and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynBest (best wave
+// since the last reset), storyDone (story finished since the last reset).
 export const UNLOCK_WAVE = 20;
-const WAVES_PER_CROWN = 10, GEMS_PER_CROWN = 100, STORY_CROWNS = 2;
+const WAVES_PER_CROWN = 10, STORY_CROWNS = 2;
 
 // what each of the first ten Crowns unlocks; every Crown after that gives +5% damage and +5% emeralds
 export const REWARDS = [
@@ -53,13 +53,12 @@ const spentInShop = () => {
 
 // what a reset would give right now
 export function offer() {
-  const s = load(), best = dynBest(), unspent = s.emeralds || 0, spent = spentInShop();
+  const s = load(), best = dynBest(), spent = spentInShop();
   const waveCrowns = best >= UNLOCK_WAVE ? Math.floor(best / WAVES_PER_CROWN) : 0;
   const story = s.storyDone ? STORY_CROWNS : 0;
-  const pot = (s.treasury || 0) + unspent + spent, gemCrowns = Math.floor(pot / GEMS_PER_CROWN);
   return {
-    best, unlocked: best >= UNLOCK_WAVE, unspent, spent, saved: s.treasury || 0, waveCrowns, story, gemCrowns,
-    left: pot % GEMS_PER_CROWN, total: waveCrowns + story + gemCrowns, have: s.crowns || 0,
+    best, unlocked: best >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, waveCrowns, story,
+    total: waveCrowns + story, have: s.crowns || 0,
     shopLevels: Object.values(s.shop || {}).reduce((a, b) => a + b, 0), chapter: Math.min(s.unlocked || 1, 5),
   };
 }
@@ -67,7 +66,7 @@ export function offer() {
 function startDynasty() {
   const o = offer();
   if (!o.unlocked) return;
-  save({ crowns: o.have + o.total, treasury: o.left, emeralds: 0, shop: {}, unlocked: 1, dynBest: 0, storyDone: false });
+  save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, dynBest: 0, storyDone: false });
   location.reload();
 }
 
@@ -92,13 +91,12 @@ function render() {
   $('dynsub').textContent = o.unlocked
     ? 'Play the whole game again from the start, and win 👑 Crowns. Crowns make you stronger in every game after that, forever!'
     : `Reach wave ${UNLOCK_WAVE} in Endless (or in the story from chapter 1) to unlock this. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
-  const gems = [`${o.unspent} you hold`, `${o.spent} you spent in the Shop`, o.saved ? `${o.saved} saved from before` : ''].filter(Boolean).join(' + ');
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
-    <div class="dynbox lose"><b>You start over</b><span>💎 Your ${plural(o.unspent, 'emerald')} go away</span><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
+    <div class="dynbox lose"><b>You start over</b><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
     <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.waveCrowns} for reaching wave ${o.best}</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}
-      <span>💎 ${o.gemCrowns} for your emeralds</span><small>Emeralds you already spent in the Shop still count! Every 100 = 1 Crown (${gems}). ${o.left}/${GEMS_PER_CROWN} are saved for the next Crown.</small></div>
-    <div class="dynbox keep"><b>You keep</b><span>👑 All your Crowns</span><span>∞ Your best Endless wave</span><span>🔊 Your settings</span></div>`;
+      <small>Every 10 waves you reached = 1 Crown.</small></div>
+    <div class="dynbox keep"><b>You keep</b><span>👑 All your Crowns</span><span>💎 All your emeralds (${o.unspent + o.spent}, Shop ones given back)</span><span>∞ Your best Endless wave</span><span>🔊 Your settings</span></div>`;
   $('dynlist').innerHTML = REWARDS.map((text, i) => {
     const n = i + 1, cls = n <= o.have ? 'have' : n <= after ? 'new' : '';
     return `<li class="${cls}"><b>👑 ${n}</b><span>${text}</span><em>${cls === 'have' ? '✔ Yours' : cls === 'new' ? 'New!' : ''}</em></li>`;

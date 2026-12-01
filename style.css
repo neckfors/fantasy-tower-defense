@@ -319,3 +319,5 @@ body.cine > *:not(canvas):not(#cine):not(#fall) { visibility: hidden !important;
 #godyn{margin:10px auto;max-width:420px;padding:8px 12px;border:2px solid #ffd23f;border-radius:8px;background:#2a1b10cc;font-size:14px}#godyn h3{margin:0 0 4px;color:#ffd23f}#godyn p{margin:4px 0}.gohint{color:#ffd77a;font-size:13px}
 .so-far{display:block;margin-top:4px;color:#ffd23f}
 .ld{display:block;font-size:10px;color:#ffe58a99;font-weight:400}
+#gobtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}#godynbtn{border-color:#ffd23f}
+#godynbtn{background:linear-gradient(#6b4a12,#3a2508);box-shadow:0 0 10px #ffd23f88;color:#ffe58a}
