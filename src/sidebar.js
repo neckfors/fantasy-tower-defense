@@ -1,6 +1,7 @@
 import { game, dmgNow } from './game.js';
 import { sfx } from './audio.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
+import { stats, fmt } from './stats.js';
 import { castFx, meteor, shake } from './fx.js';
 import { compactToggle } from './compact.js';
 
@@ -12,7 +13,7 @@ const ITEMS = [
   { icon: '📯', name: 'Rally Cry', desc: '+50% damage for 30s', short: '+50% damage, 30s', base: 70, timer: 'rallyT', use: g => (g.rallyT = 30) },
   { icon: '🔥', name: 'Rapid Fire', desc: '+100% fire rate for 30s', short: 'Shoot 2× as fast, 30s', base: 70, timer: 'rapidT', use: g => (g.rapidT = 30) },
   { icon: '☄', name: 'Meteor Strike', desc: 'Meteors rain on every enemy in range for 5x damage', short: 'Hits all enemies in range', base: 90, can: () => enemies.some(inRange),
-    use: g => enemies.filter(inRange).forEach(e => meteor(e, Math.random() * 0.6, () => { damageEnemy(e, dmgNow() * 5, false, 'heavy'); sfx('boom'); shake(0.35); })) },
+    use: g => enemies.filter(inRange).forEach(e => meteor(e, Math.random() * 0.6, () => { damageEnemy(e, dmgNow() * 5, false, 'heavy', 'meteor'); sfx('boom'); shake(0.35); })) },
   { icon: '❄', name: 'Frost Nova', desc: 'Slow all enemies by 60% for 8s', short: 'Slows all enemies, 8s', base: 60, timer: 'frostT', use: g => (g.frostT = 8) },
   { icon: '🧱', name: 'Barricade', desc: 'Shield that absorbs 200 damage', short: 'Shield: blocks 200 damage', base: 80, use: g => (g.shield = (g.shield || 0) + 200) },
 ].map(it => ({ ...it, count: 0 }));
@@ -54,7 +55,7 @@ export function resetArmoury() { ITEMS.forEach(it => (it.count = 0)); }
 let last = '';
 export function updateSidebar() {
   // redraw only when something on it changed
-  const state = [game.menu, game.over, canBuy(), game.coins, ...ITEMS.map(it => `${it.count}:${it.timer ? Math.ceil(game[it.timer] || 0) : ''}`)].join();
+  const state = [game.menu, game.over, canBuy(), game.coins, Math.round((stats.by.meteor?.dmg || 0) / 50), ...ITEMS.map(it => `${it.count}:${it.timer ? Math.ceil(game[it.timer] || 0) : ''}`)].join();
   if (state === last) return;
   last = state;
   side.style.display = game.menu || game.over ? 'none' : '';
@@ -62,6 +63,8 @@ export function updateSidebar() {
   ITEMS.forEach((it, i) => {
     const t = it.timer && game[it.timer] > 0 ? ` ${Math.ceil(game[it.timer])}s` : '';
     btns[i].lastChild.textContent = t || `🪙 ${cost(it)}`;
+    const dealt = it.name === 'Meteor Strike' && stats.by.meteor ? `Dealt ${fmt(stats.by.meteor.dmg)} so far` : it.short;
+    btns[i].querySelector('i').textContent = dealt;
     btns[i].classList.toggle('active', !!t);
     btns[i].disabled = !canBuy() || (game.coins || 0) < cost(it);
   });

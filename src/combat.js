@@ -37,7 +37,7 @@ export function updateCombat(dt, scene) {
         const A = ORIGIN.clone(), B = aim(best);
         for (let k = 0; k < 3; k++) { const line = new THREE.Line(jagged(A, B), fireMat2); scene.add(line); bolts.push({ line, life: 0.3 }); }
         burst(B, 0xffe08a, 30, 10, 0.5, 1, -4); ring(best.obj.position, 0xffe08a, 4, 0.4); sfx('hit');
-        damageEnemy(best, dmgNow() * 4, false, 'heavy');
+        damageEnemy(best, dmgNow() * 4, false, 'heavy', 'ballista');
       } else ballT = 0.3;
     }
   }
@@ -58,7 +58,7 @@ export function updateCombat(dt, scene) {
       }
       if (best) infect(scene, e, best, 1);
     }
-    if (p.acc >= 0.5) { p.acc -= 0.5; damageEnemy(e, dmgNow() * 0.06 * p.n * game.poison, true, 'poison'); }
+    if (p.acc >= 0.5) { p.acc -= 0.5; damageEnemy(e, dmgNow() * 0.06 * p.n * game.poison, true, 'poison', 'poison'); }
     if (p.t <= 0 && isAlive(e)) e.poison = null;
   }
   for (const e of enemies) {                       // burning
@@ -66,7 +66,7 @@ export function updateCombat(dt, scene) {
     if (!isAlive(e)) { e.burn = null; continue; }
     if (Math.random() < dt * 25) { const p = e.obj.position, s = e.obj.scale.x; spark(p.x + (Math.random() - 0.5) * s, p.y + Math.random() * 2 * s, p.z + (Math.random() - 0.5) * s, 0, 2.5, 0, Math.random() < 0.5 ? 0xff6a1a : 0xffc040, 0.6); }   // flames
     e.burn.t -= dt; e.burn.acc += dt;
-    if (e.burn.acc >= 0.5) { e.burn.acc -= 0.5; damageEnemy(e, e.burn.dps * 0.5, true, 'fire'); }
+    if (e.burn.acc >= 0.5) { e.burn.acc -= 0.5; damageEnemy(e, e.burn.dps * 0.5, true, 'fire', 'burn'); }
     if (e.burn && e.burn.t <= 0) e.burn = null;
   }
   for (let i = bolts.length - 1; i >= 0; i--) {    // lightning visuals
@@ -99,7 +99,7 @@ export function updateCombat(dt, scene) {
       if (crit) { ring(a.mesh.position, 0xff4040, 3, 0.3); burst(a.mesh.position, 0xff4040, 16, 8, 0.4, 1, 0); }
       remove(scene, i);
       if (!lite) onHit(scene, t);
-      damageEnemy(t, dmgNow() * a.mult * (crit ? 2.5 : 1), false, crit || a.snipe ? 'crit' : 'hit');
+      damageEnemy(t, dmgNow() * a.mult * (crit ? 2.5 : 1), false, crit || a.snipe ? 'crit' : 'hit', a.src || 'arrow', crit ? 0.6 : 0);
       if (!lite) bounce(scene, t);
     } else if (dist > 0.001) {
       to.divideScalar(dist);
@@ -183,7 +183,7 @@ function bounce(scene, target) {
       if (!best) break;
       seen.add(best);
       onHit(scene, best);
-      damageEnemy(best, dmgNow() * 0.6, false, 'bounce');
+      damageEnemy(best, dmgNow() * 0.6, false, 'bounce', 'ricochet');
       const line = new THREE.Line(jagged2(aim(at), aim(best)), ricMat); scene.add(line); bolts.push({ line, life: 0.2 });
       burst(aim(best), tier(game.ricochet, 0xffb84a, GOLD, DIAMOND), 10, 6, 0.3, 0, 0);
       at = best;
@@ -224,7 +224,7 @@ function teslaStep(dt, scene) {
   const hit = new Set();
   for (let n = 0; n <= 1 + game.tesla && target; n++) {   // first zap + 2/3/4 chains
     hit.add(target);
-    damageEnemy(target, dmgNow() * mult, false, 'zap');
+    damageEnemy(target, dmgNow() * mult, false, 'zap', 'tesla');
     const B = aim(target);
     for (let k = 0; k < 2; k++) { const line = new THREE.Line(jagged(from, B), boltMat); scene.add(line); bolts.push({ line, life: 0.25 }); }
     burst(B, col, 14, 7, 0.4, 0, 0); sfx('zap'); ring(target.obj.position, col, 2.5, 0.3);
@@ -266,7 +266,7 @@ function twinVolley(scene) {
   const shots = pickShots(game.range, game.multi, dmgNow() * 0.6);
   if (!shots.length) return;
   const staff = twinCast(shots[0].obj.position);
-  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.6, noSnipe: true, lite: true });
+  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.6, noSnipe: true, lite: true, src: 'twin' });
 }
 
 let shotN = 0;
@@ -286,7 +286,7 @@ export function fireArrow(scene, target, o = {}) {
   target.incoming = (target.incoming || 0) + expect;
   const dir = o.dir ? o.dir.clone() : aim(target).sub(origin).normalize();
   mesh.lookAt(origin.clone().add(dir));
-  arrows.push({ mesh, target, mult, expect, snipe, magic: o.magic, lite: o.lite, dir, launch: o.launch || 0, age: 0 });
+  arrows.push({ mesh, target, mult, expect, snipe, src: o.src, magic: o.magic, lite: o.lite, dir, launch: o.launch || 0, age: 0 });
   sfx(game.fire ? 'fireshoot' : 'shoot');
 }
 

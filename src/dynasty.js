@@ -80,7 +80,7 @@ export function refreshDynastyMenu() {
   $('m-dyn').classList.toggle('ready', o.unlocked);
   $('m-dyn').classList.toggle('locked', !o.unlocked);
   $('m-dyn').querySelector('.ic').textContent = o.unlocked ? '👑' : '🔒';
-  $('m-dyn-what').textContent = o.unlocked ? 'Start over for Crowns' : `Reach wave ${UNLOCK_WAVE} to unlock`;
+  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : `Reach wave ${UNLOCK_WAVE} to unlock`;
   $('m-dyn-state').textContent = o.unlocked ? `+${o.total} Crowns ready` : o.best ? `Best so far: wave ${o.best}` : '';
 }
 
@@ -89,14 +89,14 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function render() {
   const o = offer(), after = o.have + (o.unlocked ? o.total : 0);
   $('dyntitle').textContent = o.unlocked ? 'Start a new dynasty?' : 'New Dynasty';
-  $('dynsub').textContent = o.unlocked ? `Your best run: wave ${o.best}`
+  $('dynsub').textContent = o.unlocked ? `Your best run: wave ${o.best}. A dynasty is a fresh start that pays you permanent Crowns. Emeralds you spent in the Shop still count towards them.`
     : `Reach wave ${UNLOCK_WAVE} in Endless, or in a Story run from chapter 1. ${o.best ? `Best so far: wave ${o.best}.` : ''}`;
   const gems = [`${o.unspent} unspent`, `${o.spent} spent in the Shop`, o.saved ? `${o.saved} saved earlier` : ''].filter(Boolean).join(' + ');
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
     <div class="dynbox lose"><b>You lose</b><span>💎 ${plural(o.unspent, 'emerald')}</span><span>🛒 ${plural(o.shopLevels, 'Shop bonus level')}</span><span>🗺 Story progress (chapter ${o.chapter})</span></div>
     <div class="dynbox gain"><b>You gain ${plural(o.total, 'Crown')}</b><span>⚔ ${o.waveCrowns} for your best run</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}
-      <span>💎 ${o.gemCrowns} from the Royal Treasury</span><small>${gems}. ${o.left}/${GEMS_PER_CROWN} stay towards the next one.</small></div>
+      <span>💎 ${o.gemCrowns} from emeralds (unspent and spent)</span><small>${gems}. ${o.left}/${GEMS_PER_CROWN} stay towards the next one.</small></div>
     <div class="dynbox keep"><b>You keep</b><span>👑 Crowns you already have</span><span>∞ Best Endless wave</span><span>🔊 Sound and display settings</span></div>`;
   $('dynlist').innerHTML = REWARDS.map((text, i) => {
     const n = i + 1, cls = n <= o.have ? 'have' : n <= after ? 'new' : '';

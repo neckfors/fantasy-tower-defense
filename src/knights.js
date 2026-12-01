@@ -99,7 +99,7 @@ export function updateKnights(dt, scene) {
       if ((k.swing += dt) >= 0.8) {
         k.swing = 0;
         burst(new THREE.Vector3(k.target.obj.position.x, 1.6, k.target.obj.position.z), 0xb48cff, 10, 5, 0.3, 0, 0);
-        damageEnemy(k.target, dmgNow() * 1.1, false, 'shadow');
+        damageEnemy(k.target, dmgNow() * 1.1, false, 'shadow', 'knights');
       }
     } else setAnim(k, d > stop + 0.05 ? 'run' : 'idle');
   }

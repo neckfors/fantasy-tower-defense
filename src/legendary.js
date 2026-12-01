@@ -24,7 +24,7 @@ export function updateLegendary(dt, scene) {
     for (const e of [...enemies]) {
       if (!isAlive(e) || distC(e) > PHOENIX_R) continue;
       ignite(e, dmgNow() * 1.5);
-      damageEnemy(e, dmgNow() * 5 + e.maxHp * (e.type === 'boss' ? 0.08 : 0.4), false, 'fire');
+      damageEnemy(e, dmgNow() * 5 + e.maxHp * (e.type === 'boss' ? 0.08 : 0.4), false, 'fire', 'phoenix');
     }
   }
 
@@ -45,7 +45,7 @@ export function updateLegendary(dt, scene) {
           const sky = new THREE.Vector3(p.x + (Math.random() - 0.5) * 5, 30, p.z + (Math.random() - 0.5) * 5);
           arc(scene, sky, hit, stormMat, 0.35); arc(scene, sky, hit, stormMat, 0.25);
           burst(hit, 0xd9b8ff, 12, 7, 0.4, 1, 0); ring(p, 0xb45cff, 2.5, 0.35);
-          damageEnemy(e, dmg2, false, 'zap');
+          damageEnemy(e, dmg2, false, 'zap', 'storm');
         }
         sfx('zap'); sfx('boom'); shake(0.5);
       }

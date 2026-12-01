@@ -13,6 +13,7 @@ import { addCoins, rollEmerald, emeralds } from './shop.js';
 import { emeraldToast, removeBar } from './hpbars.js';
 import { pickup, deathFx, hurtFx, shake } from './fx.js';
 import { makeBoss, bossFor } from './bosses.js';
+import { record } from './stats.js';
 
 // hp/dmg/xp are multipliers; keep = weapon meshes left visible; stop = distance from tower where it attacks
 export const TYPES = {
@@ -112,8 +113,9 @@ export function spawnEnemy(scene, typeKey, baseHp, portal = randomPortal()) {
 const head = new THREE.Vector3();
 const setTint = (e, c) => { if (e.tint !== c) { e.tint = c; e.mats.forEach(m => m.emissive.setHex(c)); } };
 
-export function damageEnemy(e, dmg, quiet, kind = 'hit') {
+export function damageEnemy(e, dmg, quiet, kind = 'hit', src = '', bonus = 0) {
   if (!isAlive(e)) return;
+  if (src) { const d = Math.min(dmg, e.hp), k = e.hp - dmg <= 0; record(src, d * (1 - bonus), k); if (bonus) record('crit', d * bonus, false); }
   e.hp -= dmg;
   popNumber(head.copy(e.obj.position).setY(e.obj.position.y + 2.2 * e.obj.scale.x), dmg, kind, e);
   if (!quiet) { e.flash = 0.12; setTint(e, 0xff5522); }   // damage over time doesn't flash: it has its own colour
@@ -151,7 +153,7 @@ function strike(e, scene) {
     damageTower(e.dmg);
     sfx(sh ? 'shieldhit' : 'hurt');
     if (!sh) hurtFx();
-    if (game.thorns) damageEnemy(e, dmgNow() * 0.8 * game.thorns, false, 'spike');
+    if (game.thorns) damageEnemy(e, dmgNow() * 0.8 * game.thorns, false, 'spike', 'thorns');
   };
   if (!e.t.stop) { hit(); if (!(game.shield > 0)) towerNumber(e, 3.6); return; }
   const p = e.obj.position, d = Math.hypot(p.x, p.z) || 1, dragon = !!e.t.fly;

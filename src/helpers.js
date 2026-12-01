@@ -110,7 +110,7 @@ function breathe(scene, from, target, reach) {
     for (const o of enemies) {
       if (!isAlive(o) || o.emerging || dist2(o, target) > reach) continue;
       ignite(o, dmgNow() * 0.1 * lvl);
-      damageEnemy(o, dmgNow() * (0.55 + 0.15 * lvl), false, 'fire');   // 0.7x / 0.85x / 1x damage, hits a whole group
+      damageEnemy(o, dmgNow() * (0.55 + 0.15 * lvl), false, 'fire', 'dragon');   // 0.7x / 0.85x / 1x damage, hits a whole group
     }
   } });
 }

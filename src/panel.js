@@ -3,6 +3,7 @@ import { crowns } from './dynasty.js';
 import { stars } from './upgrades-more.js';
 import { compactToggle } from './compact.js';
 import { STORM_EVERY, WARP_EVERY, WARP_TIME } from './legendary.js';
+import { stats, rows, share, fmt, SOURCES } from './stats.js';
 
 // "Your power": how strong the tower is, on the left. Collapsed on small screens; tap the title to open.
 const el = document.createElement('div');
@@ -37,6 +38,7 @@ let last = '', lastLegs = '';
 export function updatePanel() {
   const hide = !!(game.menu || game.over);
   el.hidden = hide;
+  updateDamageTab();
   if (!hide) updateLegs(LEGENDARY.filter(u => game.picks[u.name]));
   const state = [hide, game.dmg, game.rate, game.range, game.multi, game.level, JSON.stringify(game.picks)].join();
   if (state === last) return;
@@ -51,4 +53,31 @@ export function updatePanel() {
     + (next ? `<div class="pnext${next === game.level + 1 ? ' soon' : ''}">✦ Next legendary: level ${next}</div>` : '')
     + (crowns() ? `<div class="pu" title="Crowns from earlier dynasties"><span>👑</span><span class="n">Crowns</span><span class="x">×${crowns()}</span></div>` : '')
     + ups.join('');
+}
+
+// ---- Damage tab: what every source has really dealt this run ----
+const tabs = document.createElement('div');
+tabs.id = 'ptabs';
+tabs.innerHTML = '<button class="on" data-t="p">Powers</button><button data-t="d">Damage</button>';
+el.insertBefore(tabs, legs);
+const dmgBox = document.createElement('div');
+dmgBox.id = 'powerdmg'; dmgBox.hidden = true;
+el.appendChild(dmgBox);
+let tab = 'p', dmgLast = '';
+tabs.onclick = e => {
+  const t = e.target.dataset?.t; if (!t) return;
+  tab = t; dmgLast = '';
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  legs.hidden = body.hidden = tab !== 'p'; dmgBox.hidden = tab !== 'd';
+};
+const OWNED_SRC = { 'Arcane Storm': 'storm', 'Phoenix Heart': 'phoenix', 'Twin Sorcerer': 'twin' };
+export function updateDamageTab() {
+  if (tab !== 'd' || el.hidden) return;
+  const list = rows(), seen = new Set(list.map(r => r.id));
+  const idle = Object.entries(SOURCES).filter(([id, s]) => !seen.has(id) && s.power && game.picks[s.power]).map(([id, s]) => ({ id, ...s, dmg: 0 }));
+  const top = list[0]?.dmg || 1, waves = Math.max(1, game.wave);
+  const row = r => `<div class="dr${r.dmg ? '' : ' idle'}"><div class="dt"><b>${r.icon} ${r.name}</b><i>${r.dmg ? `${fmt(r.dmg)} · ${share(r.dmg)}%` : 'nothing yet'}</i></div><div class="db"><div style="width:${Math.round(r.dmg / top * 100)}%"></div></div>${r.dmg ? `<small>~${fmt(r.dmg / Math.max(1, waves - (r.first || 1) + 1))} per wave${r.note ? ' · ' + r.note : ''}</small>` : ''}</div>`;
+  const html = (list.length || idle.length ? list.concat(idle).map(row).join('') : '<div class="dn">Nothing hit yet.</div>')
+    + `<div class="dtot"><span>Total this run</span><b>${fmt(stats.total)}</b></div><div class="dn">Percent = share of all damage this run.</div>`;
+  if (html !== dmgLast) dmgBox.innerHTML = dmgLast = html;
 }

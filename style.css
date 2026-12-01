@@ -309,3 +309,12 @@ body.cine > *:not(canvas):not(#cine):not(#fall) { visibility: hidden !important;
 #dynnote{margin:6px 0 0;font-size:13px;opacity:.75}
 #menu{justify-content:safe center;overflow-y:auto}#menu>*{flex-shrink:0}
 @media (max-width:700px){#menu #cards{gap:10px}#menu .card{width:calc(50vw - 18px);max-width:190px;box-sizing:border-box;padding-left:8px;padding-right:8px}}
+#ptabs{display:flex;gap:4px;margin:2px 0 4px}#ptabs button{flex:1;background:#2a1b10;border:1px solid #4a3320;color:#cdb98a;font:12px inherit;padding:2px;cursor:pointer;border-radius:10px}#ptabs button.on{background:#ffd23f;color:#222}
+#power.closed #ptabs,#power.closed #powerdmg{display:none}
+.dr{margin:5px 0}.dt{display:flex;justify-content:space-between;font-size:12px;gap:4px}.dt i{color:#cdb98a;font-style:normal;white-space:nowrap}
+.db{height:5px;background:#2a1b10;border-radius:3px;margin-top:2px}.db div{height:100%;background:#ffd23f;border-radius:3px}
+.dr small{font-size:10px;color:#9a8a68}.dr.idle{opacity:.5}.dtot{display:flex;justify-content:space-between;border-top:1px solid #4a3320;margin-top:6px;padding-top:4px;font-size:12px}.dn{font-size:10px;color:#9a8a68;margin-top:4px}
+#powerdmg[hidden]{display:none}
+#gostats{margin:8px auto;max-width:340px;text-align:left}#gostats div{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px solid #4a3320}
+#godyn{margin:10px auto;max-width:420px;padding:8px 12px;border:2px solid #ffd23f;border-radius:8px;background:#2a1b10cc;font-size:14px}#godyn h3{margin:0 0 4px;color:#ffd23f}#godyn p{margin:4px 0}.gohint{color:#ffd77a;font-size:13px}
+.so-far{display:block;margin-top:4px;color:#ffd23f}
