@@ -123,34 +123,40 @@ export function buildWorld(scene, renderer) {
   scene.add(dirt);
 
   // spawn circle: ring of glowing standing stones
+  // (stones and trees are instanced: one draw call per kind instead of one per piece)
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x77798a, roughness: 0.9 });
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xc9a24a).multiplyScalar(1.8) });
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    if ([0, 1, 7].includes(i % 8)) continue;       // leave room for the six magic doors (at 30 + n*60 degrees)
-    const h = 1 + Math.random() * 0.8;
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.6), stoneMat);
-    s.position.set(Math.cos(a) * (SPAWN_R + 3), h / 2, Math.sin(a) * (SPAWN_R + 3));
-    s.rotation.y = -a + (Math.random() - 0.5) * 0.3;
-    s.castShadow = s.receiveShadow = true;
-    scene.add(s);
-    const rune = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.05), glow);
-    rune.position.set(0, h * 0.3, 0.33); s.add(rune);
-  }
+  const dummy = new THREE.Object3D();
+  const spots = [];
+  for (let i = 0; i < 48; i++) if (![0, 1, 7].includes(i % 8)) spots.push(i);   // leave room for the six magic doors (at 30 + n*60 degrees)
+  const stones = new THREE.InstancedMesh(new THREE.BoxGeometry(0.8, 1, 0.6).translate(0, 0.5, 0), stoneMat, spots.length);
+  const runes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.25, 0.25, 0.05), glow, spots.length);
+  spots.forEach((i, k) => {
+    const a = (i / 48) * Math.PI * 2, h = 1 + Math.random() * 0.8;
+    dummy.position.set(Math.cos(a) * (SPAWN_R + 3), 0, Math.sin(a) * (SPAWN_R + 3));
+    dummy.rotation.set(0, -a + (Math.random() - 0.5) * 0.3, 0); dummy.scale.set(1, h, 1);
+    dummy.updateMatrix(); stones.setMatrixAt(k, dummy.matrix);
+    dummy.scale.set(1, 1, 1); dummy.translateY(h * 0.3); dummy.translateZ(0.33);
+    dummy.updateMatrix(); runes.setMatrixAt(k, dummy.matrix);
+  });
+  stones.castShadow = stones.receiveShadow = true;
+  scene.add(stones, runes);
 
-  // scattered rocks and trees (simple procedural)
+  // scattered trees (simple procedural)
   const trunk = new THREE.MeshStandardMaterial({ color: 0x5a3d26 });
   const leaf = new THREE.MeshStandardMaterial({ color: 0x2f6b34, flatShading: true });
+  const parts = [
+    [new THREE.CylinderGeometry(0.3, 0.45, 2, 6), trunk, 1],
+    [new THREE.ConeGeometry(2, 4, 7), leaf, 4],
+    [new THREE.ConeGeometry(1.5, 3, 7), leaf, 6],
+  ].map(([geo, mat, y]) => { const m = new THREE.InstancedMesh(geo, mat, 60); m.castShadow = true; m.userData.y = y; scene.add(m); return m; });
   for (let i = 0; i < 60; i++) {
-    const a = Math.random() * Math.PI * 2, r = SPAWN_R + 8 + Math.random() * 35;
-    const t = new THREE.Group();
-    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 2, 6), trunk); k.position.y = 1;
-    const c1 = new THREE.Mesh(new THREE.ConeGeometry(2, 4, 7), leaf); c1.position.y = 4;
-    const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3, 7), leaf); c2.position.y = 6;
-    [k, c1, c2].forEach(m => { m.castShadow = true; t.add(m); });
-    t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-    t.scale.setScalar(0.8 + Math.random() * 0.8);
-    scene.add(t);
+    const a = Math.random() * Math.PI * 2, r = SPAWN_R + 8 + Math.random() * 35, s = 0.8 + Math.random() * 0.8;
+    for (const m of parts) {
+      dummy.position.set(Math.cos(a) * r, m.userData.y * s, Math.sin(a) * r);
+      dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(s);
+      dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+    }
   }
 
   const tower = buildTower();

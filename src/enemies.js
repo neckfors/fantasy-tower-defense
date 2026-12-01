@@ -48,7 +48,21 @@ export function pickType(wave) {
 
 // every enemy gets its own bone textures on the graphics card; give them back when it goes
 const free = obj => obj.traverse(n => n.skeleton?.dispose());
-const EMERGE = 0.7;                       // seconds spent coming through a door
+// The silhouette pass draws every enemy a second time, so only enemies the tower actually hides
+// (camera -> enemy line passes through the tower) are put on its layer.
+const TW_R = 4.8, TW_H = 14.5;
+export function updateGhosts(cam) {
+  const cx = cam.x, cz = cam.z;
+  for (const e of enemies) {
+    if (e.state === 'dead') continue;
+    const p = e.obj.position, dx = p.x - cx, dz = p.z - cz, len2 = dx * dx + dz * dz || 1;
+    const t = Math.min(1, Math.max(0, -(cx * dx + cz * dz) / len2));           // closest point of the line to the tower axis
+    const hx = cx + dx * t, hz = cz + dz * t;
+    const hidden = e.type === 'boss' || (hx * hx + hz * hz < TW_R * TW_R && cam.y + (p.y + 2 * e.obj.scale.x - cam.y) * t < TW_H);
+    if (hidden !== e.ghost) { e.ghost = hidden; e.obj.traverse(n => { if (n.isMesh) n.layers[hidden ? 'enable' : 'disable'](1); }); }
+  }
+}
+const EMERGE = 0.7;                      // seconds spent coming through a door
 export function spawnEnemy(scene, typeKey, baseHp, portal = randomPortal()) {
   let t = TYPES[typeKey];
   const special = typeKey === 'boss' ? makeBoss(bossFor(game.wave), t) : null;   // each chapter's own boss
@@ -60,7 +74,7 @@ export function spawnEnemy(scene, typeKey, baseHp, portal = randomPortal()) {
   const mats = [];
   obj.traverse(n => {
     if (!n.isMesh) return;
-    n.castShadow = true; n.layers.enable(1);
+    n.castShadow = true;
     n.material = n.material.clone();
     if (special) n.frustumCulled = false;     // their stored bounds don't follow the animation
     else if (t.raw) {                       // non-KayKit model: keep its colours, just clone materials for hit flash

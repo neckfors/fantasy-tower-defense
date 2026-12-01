@@ -7,7 +7,7 @@ import { initPost } from './post.js';
 import { initQuality, watchFrame } from './quality.js';
 import { updateShots, clearShots } from './shots.js';
 import { updateNumbers } from './numbers.js';
-import { loadModels, updateEnemies, clearEnemies } from './enemies.js';
+import { loadModels, updateEnemies, clearEnemies, updateGhosts } from './enemies.js';
 import { updateCombat } from './combat.js';
 import { updateWaves } from './waves.js';
 import { game, checkLevel, pickUpgrades } from './game.js';
@@ -165,7 +165,7 @@ initDisplay(renderer, composer);
 initCutscene(scene, camera, controls);
 initBossDeath(scene, camera, controls);
 const clock = new THREE.Clock();
-let gameOverShown = false;
+let gameOverShown = false, shadowTick = 0;
 renderer.setAnimationLoop(() => {
   const raw = clock.getDelta(), frame = Math.min(raw, 0.05);
   watchFrame(raw);
@@ -216,6 +216,9 @@ renderer.setAnimationLoop(() => {
   ui.updateHud();
   const sk = shakeStep(frame);
   camera.position.add(sk);
+  updateGhosts(camera.position);
+  renderer.shadowMap.autoUpdate = false;      // shadows are redrawn every other frame: half the shadow cost, not noticeable
+  renderer.shadowMap.needsUpdate = (shadowTick++ & 1) === 0;
   composer.render();
   camera.position.sub(sk);
   updateBars(camera);
