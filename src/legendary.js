@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { game, dmgNow, rateNow } from './game.js';
+import { game, dmgNow, rateNow, PHOENIX_SHIELD } from './game.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
 import { rankTargets, distC } from './targeting.js';
 import { arc, ignite } from './combat.js';
@@ -13,6 +13,10 @@ const PHOENIX_R = 20;
 const stormMat = new THREE.LineBasicMaterial({ color: 0xd9b8ff });
 const BASE = new THREE.Vector3(0, 0.3, 0);
 
+// golden dome around the tower while the risen Phoenix Heart protects it
+const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffb03a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+dome.position.y = 6; dome.scale.set(7, 11, 7); dome.visible = false;
 let sceneRef = null;
 // can the player use a power right now? (not between waves, in menus or during pop-ups)
 export const canCast = () => !(game.resting || game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine);
@@ -58,6 +62,14 @@ export function updateLegendary(dt, scene) {
       ignite(e, dmgNow() * 1.5);
       damageEnemy(e, dmgNow() * 5 + e.maxHp * (e.type === 'boss' ? 0.08 : 0.4), false, 'fire', 'phoenix');
     }
+  }
+
+  if (game.invulnT > 0) {
+    game.invulnT = Math.max(0, game.invulnT - dt);
+    if (!dome.parent) scene.add(dome);
+    // flickers during the last 1.5 seconds so the player sees it running out
+    dome.visible = game.invulnT > 1.5 || (game.invulnT > 0 && Math.floor(game.invulnT * 8) % 2 === 0);
+    dome.material.opacity = 0.22 + 0.06 * Math.sin((PHOENIX_SHIELD - game.invulnT) * 9);
   }
 
   if (game.resting) return;

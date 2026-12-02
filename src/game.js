@@ -11,14 +11,16 @@ export const game = {
 // how far the late-game ramp has come: enemies get tougher for every wave after 10 (see modes.js for chapter starts)
 export const wavesPast = () => Math.max(0, game.wave - (game.rampFrom ?? 10));
 
+export const PHOENIX_SHIELD = 5;   // seconds the risen tower cannot be hurt
+
 export function damageTower(n) {
   n = Math.min(n, game.maxHp * 0.05);   // no single hit takes more than 5% of max HP, so late giants and bosses can't one-shot a big tower
-  if (game.over || game.god) return;
+  if (game.over || game.god || game.invulnT > 0) return;   // invulnT: just risen from the Phoenix Heart
   if (game.skin) n *= game.skin;                    // Stone Skin   // (game.picks counts chosen upgrades by name)
   if (game.shield > 0) { const a = Math.min(game.shield, n); game.shield -= a; n -= a; game.shieldFlash = 0.15; if (n <= 0) return; }   // Barricade
   if (game.wind && game.towerHp - n <= 0) { game.wind = false; game.towerHp = game.maxHp * 0.25; return; }   // Second Wind
   if (game.rise && game.towerHp - n <= 0) { game.rise = false; game.towerHp = game.maxHp * 0.25; return; }   // ninth Crown
-  if (game.phoenix && game.towerHp - n <= 0) { game.phoenix = false; game.towerHp = game.maxHp * 0.5; game.phoenixBurst = true; return; }   // Phoenix Heart
+  if (game.phoenix && game.towerHp - n <= 0) { game.phoenix = false; game.towerHp = game.maxHp * 0.5; game.phoenixBurst = true; game.invulnT = PHOENIX_SHIELD; return; }   // Phoenix Heart
   game.towerHp = Math.max(0, game.towerHp - n);
   if (game.towerHp === 0) game.over = true;
 }
@@ -61,7 +63,7 @@ export const UPGRADES = [...MORE, ...BUILD,
 // Legendary upgrades: each can be taken once, offered only at levels 10, 20, 30, 40...
 export const LEGENDARY = [
   { icon: '🌩', name: 'Arcane Storm', desc: 'Press the button (or Q) to strike every enemy in range with lightning (not bosses). Each hit deals as much as your tower does in 1 second, plus 5% of that enemy’s health. Recharges in 20 s', apply: g => { g.storm = true; g.stormT = 3; } },
-  { icon: '🔥', name: 'Phoenix Heart', desc: 'A fallen tower rises with half its health and burns nearby enemies for 40% of their health. Recharges every 10 levels', apply: g => (g.phoenix = true) },
+  { icon: '🔥', name: 'Phoenix Heart', desc: 'A fallen tower rises with half its health, cannot be hurt for 5 seconds and burns nearby enemies for 40% of their health. Recharges every 10 levels', apply: g => (g.phoenix = true) },
   { icon: '🧙', name: 'Twin Sorcerer', desc: 'A second wizard joins you on the tower, dealing 60% of your damage', apply: g => (g.twin = true) },
   { icon: '⏳', name: 'Time Warp', desc: 'Press the button (or W) to make all enemies nearly stop for 5 seconds. Recharges in 30 s', apply: g => { g.warp = true; g.warpCd = 3; g.warpT = 0; } },
   { icon: '👑', name: 'Golden Age', desc: '+50% coins and +25% XP', apply: g => { g.coinMul = 1.5; g.xpMul = (g.xpMul || 1) * 1.25; } },

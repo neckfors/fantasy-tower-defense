@@ -1,4 +1,4 @@
-import { game, UPGRADES, LEGENDARY, nextLegendary } from './game.js';
+import { game, UPGRADES, LEGENDARY, nextLegendary, PHOENIX_SHIELD } from './game.js';
 import { crowns } from './dynasty.js';
 import { stars } from './upgrades-more.js';
 import { compactToggle } from './compact.js';
@@ -24,7 +24,7 @@ function status(name) {
   const timer = (left, every) => left <= 0.5 ? ['Ready', 'ready', 1] : [`⏳ ${Math.ceil(left)}s`, 'wait', Math.max(0, 1 - left / every)];
   if (name === 'Arcane Storm') return timer(game.stormT, STORM_EVERY);
   if (name === 'Time Warp') return game.warpT > 0 ? [`Active ${Math.ceil(game.warpT)}s`, 'active', game.warpT / WARP_TIME] : timer(game.warpCd, WARP_EVERY);
-  if (name === 'Phoenix Heart') return game.phoenix ? ['Ready', 'ready', 1] : [`Used ↻ lv ${nextLegendary()}`, 'used', 0];
+  if (name === 'Phoenix Heart') return game.invulnT > 0 ? [`Invincible ${Math.ceil(game.invulnT)}s`, 'active', game.invulnT / PHOENIX_SHIELD] : game.phoenix ? ['Ready', 'ready', 1] : [`Used ↻ lv ${nextLegendary()}`, 'used', 0];
   return ['On', 'on', 0];
 }
 let ldTick = -1, ldCache = {};
