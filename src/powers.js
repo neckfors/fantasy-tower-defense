@@ -1,4 +1,5 @@
 import { game } from './game.js';
+import { sfx } from './audio.js';
 import { castStorm, castWarp, canCast, STORM_EVERY, WARP_EVERY } from './legendary.js';
 
 // Buttons for the legendary powers you cast yourself (Arcane Storm = Q, Time Warp = W).
@@ -34,6 +35,8 @@ export function updatePowers() {
     const state = `${Math.ceil(left)}${ready}${ok}`;
     if (p.state === state) continue;
     p.state = state;
+    if (ready && p.wasWaiting) sfx('charged');       // chimes once, the moment it becomes ready
+    p.wasWaiting = !ready;
     p.el.classList.toggle('ready', ready);
     p.el.classList.toggle('pulse', ok);
     p.fill.style.height = `${Math.min(100, left / p.every * 100)}%`;

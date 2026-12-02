@@ -55,6 +55,7 @@ const SFX = {
   heal: () => [392, 494, 587, 784].forEach((f, i) => tone('sine', f, f * 1.01, 0.4, 0.14, i * 0.08)),
   horn: () => { tone('sawtooth', 196, 196, 0.5, 0.18); tone('sawtooth', 294, 294, 0.5, 0.14, 0.15); tone('square', 392, 392, 0.6, 0.1, 0.3); },
   rapid: () => { for (let i = 0; i < 6; i++) tone('square', 400 + i * 160, 500 + i * 200, 0.07, 0.08, i * 0.04); noise(0.3, 3000, 0.12); },
+  charged: () => [880, 1319].forEach((f, i) => { tone('sine', f, f, 0.35, 0.12, i * 0.12); tone('triangle', f * 2, f * 2, 0.25, 0.04, i * 0.12); }),   // a power is ready
   meteor: () => { tone('sawtooth', 1200, 80, 0.7, 0.12); noise(0.6, 900, 0.15); },
   boom: () => { tone('sine', 120, 28, 0.55, 0.45); noise(0.4, 250, 0.35); tone('sawtooth', 200, 40, 0.3, 0.12); },
   frost: () => { [2093, 2637, 3136, 2349].forEach((f, i) => tone('sine', f, f * 0.8, 0.5, 0.1, i * 0.05)); noise(0.7, 6000, 0.1); tone('triangle', 300, 80, 0.8, 0.12); },
