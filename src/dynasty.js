@@ -56,9 +56,10 @@ export function offer() {
   // chapters and the story only pay once, across all dynasties: you need a chapter further than ever before for a new Crown
   const cleared = Math.min(Math.max((s.unlocked || 1) - 1, 0), 5), paid = s.paidChapters || 0;
   const chapters = Math.max(0, cleared - paid), story = s.storyDone && !s.storyPaid ? STORY_CROWNS : 0;
-  const endlessWave = dynEndless(), endlessCrowns = Math.floor(endlessWave / WAVES_PER_CROWN);
+  const endlessWave = dynEndless(), endlessBlocks = Math.floor(endlessWave / WAVES_PER_CROWN), paidEndless = s.paidEndless || 0;
+  const endlessCrowns = Math.max(0, endlessBlocks - paidEndless);   // also only pays beyond your best ever
   return {
-    unlocked: cleared >= 2 || endlessWave >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, chapters, cleared, paid, story, endlessWave, endlessCrowns,
+    unlocked: cleared >= 2 || endlessWave >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, chapters, cleared, paid, story, endlessWave, endlessCrowns, endlessBlocks, paidEndless,
     total: chapters + story + endlessCrowns, have: s.crowns || 0,
     shopLevels: Object.values(s.shop || {}).reduce((a, b) => a + b, 0), chapter: Math.min(s.unlocked || 1, 5),
   };
@@ -69,7 +70,7 @@ function startDynasty() {
   if (!o.unlocked) return;
   const s = load();
   save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, dynEndless: 0, storyDone: false,
-    paidChapters: Math.max(o.paid, o.cleared), storyPaid: !!(s.storyPaid || s.storyDone) });
+    paidChapters: Math.max(o.paid, o.cleared), paidEndless: Math.max(o.paidEndless, o.endlessBlocks), storyPaid: !!(s.storyPaid || s.storyDone) });
   location.reload();
 }
 
@@ -97,8 +98,8 @@ function render() {
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `
     <div class="dynbox lose"><b>You start over</b><span>🛒 Shop upgrades reset (${o.shopLevels})</span><span>🗺 Story goes back to chapter 1</span></div>
-    <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.chapters} for new chapters (you have been paid for ${o.paid} so far)</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}<span>∞ ${o.endlessCrowns} for Endless (best wave ${o.endlessWave})</span>
-      <small>Each Story chapter pays 1 Crown only once, ever, and so does finishing all 5 (+2). To win more Story Crowns you must get further than before. Endless pays 1 for every 10 waves.</small></div>
+    <div class="dynbox gain"><b>You win ${plural(o.total, 'Crown')}!</b><span>⚔ ${o.chapters} for new chapters (you have been paid for ${o.paid} so far)</span>${o.story ? `<span>🏆 ${o.story} for finishing the story</span>` : ''}<span>∞ ${o.endlessCrowns} for Endless (best wave ${o.endlessWave}, paid up to wave ${o.paidEndless * WAVES_PER_CROWN})</span>
+      <small>Every Crown is paid only once, ever: each Story chapter 1, finishing all 5 chapters +2, and every 10 Endless waves 1. To win more, you must get further than ever before.</small></div>
     <div class="dynbox keep"><b>You keep</b><span>👑 All your Crowns</span><span>💎 All your emeralds (${o.unspent + o.spent}, Shop ones given back)</span><span>∞ Your best Endless wave</span><span>🔊 Your settings</span></div>`;
   $('dynlist').innerHTML = REWARDS.map((text, i) => {
     const n = i + 1, cls = n <= o.have ? 'have' : n <= after ? 'new' : '';
