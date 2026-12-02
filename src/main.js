@@ -194,7 +194,7 @@ renderer.setAnimationLoop(() => {
     updateEnemies(step, scene);
     updateCombat(step, scene);
     updateLegendary(step, scene);
-    updatePerks(step);
+    updatePerks(step, scene);
     updateKnights(step, scene);
     updateHelpers(step, scene);
     updateZones(step, scene);
