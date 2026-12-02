@@ -58,9 +58,13 @@ export function offer() {
   const chapters = Math.max(0, cleared - paid), story = s.storyDone && !s.storyPaid ? STORY_CROWNS : 0;
   const endlessWave = dynEndless(), endlessBlocks = Math.floor(endlessWave / WAVES_PER_CROWN), paidEndless = s.paidEndless || 0;
   const endlessCrowns = Math.max(0, endlessBlocks - paidEndless);   // also only pays beyond your best ever
+  const reached = cleared >= 2 || endlessWave >= UNLOCK_WAVE, total = chapters + story + endlessCrowns;
   return {
-    unlocked: cleared >= 2 || endlessWave >= UNLOCK_WAVE, unspent: s.emeralds || 0, spent, chapters, cleared, paid, story, endlessWave, endlessCrowns, endlessBlocks, paidEndless,
-    total: chapters + story + endlessCrowns, have: s.crowns || 0,
+    // a new dynasty is only offered when it pays at least 1 Crown
+    reached, unlocked: reached && total > 0,
+    goal: `Go further than ever before to win Crowns: clear chapter ${paid + 1} in Story, or reach wave ${(paidEndless + 1) * WAVES_PER_CROWN} in Endless.`,
+    unspent: s.emeralds || 0, spent, chapters, cleared, paid, story, endlessWave, endlessCrowns, endlessBlocks, paidEndless,
+    total, have: s.crowns || 0,
     shopLevels: Object.values(s.shop || {}).reduce((a, b) => a + b, 0), chapter: Math.min(s.unlocked || 1, 5),
   };
 }
@@ -83,7 +87,7 @@ export function refreshDynastyMenu() {
   $('m-dyn').classList.toggle('ready', o.unlocked);
   $('m-dyn').classList.toggle('locked', !o.unlocked);
   $('m-dyn').querySelector('.ic').textContent = o.unlocked ? '👑' : '🔒';
-  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : 'Finish chapter 2 (or Endless wave 20)';
+  $('m-dyn-what').textContent = o.unlocked ? 'Start over for permanent Crowns' : o.reached ? 'No new Crowns yet: go further than before' : 'Finish chapter 2 (or Endless wave 20)';
   $('m-dyn-state').textContent = o.unlocked ? `+${o.total} Crowns ready` : o.cleared ? `${o.cleared} chapter${o.cleared > 1 ? 's' : ''} cleared` : '';
 }
 
@@ -94,6 +98,7 @@ function render() {
   $('dyntitle').textContent = o.unlocked ? 'Start a new dynasty?' : 'New Dynasty';
   $('dynsub').textContent = o.unlocked
     ? 'Play the whole game again from the start, and win 👑 Crowns. Crowns make you stronger in every game after that, forever!'
+    : o.reached ? `You have no new Crowns to win right now. ${o.goal}`
     : `Finish chapter 2 in Story, or reach wave 20 in Endless, to unlock this. ${o.cleared ? `Chapters cleared: ${o.cleared}.` : ''}`;
   $('dynboxes').hidden = !o.unlocked;
   $('dynboxes').innerHTML = `

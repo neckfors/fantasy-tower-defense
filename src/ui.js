@@ -91,6 +91,7 @@ export function showGameOver() {
   $('godyn').innerHTML = o.unlocked
     ? `<h3>👑 You can start a New Dynasty!</h3><p>Great job! Now you can play from the very start again and win <b>${o.total} 👑 Crown${o.total === 1 ? '' : 's'}</b>. Crowns make you stronger in every game, forever.</p>
       <p>Your Shop upgrades reset, but you get all the emeralds you spent back to buy them again.</p>`
+    : o.reached ? `<p class="gohint">👑 No new Crowns to win yet. ${o.goal}</p>`
     : `<p class="gohint">👑 Finish chapter 2 (or reach wave 20 in Endless) to unlock New Dynasty: start over and win Crowns that make you stronger forever.</p>`;
   $('godynbtn')?.remove();
   if (o.unlocked) {
