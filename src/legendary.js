@@ -8,12 +8,44 @@ import { banner } from './ui.js';
 import { sfx } from './audio.js';
 
 // The effects of the legendary upgrades that act on their own during a battle.
-export const STORM_EVERY = 18, WARP_EVERY = 20, WARP_TIME = 5;
+export const STORM_EVERY = 20, WARP_EVERY = 30, WARP_TIME = 5;
 const PHOENIX_R = 20;
 const stormMat = new THREE.LineBasicMaterial({ color: 0xd9b8ff });
 const BASE = new THREE.Vector3(0, 0.3, 0);
 
+let sceneRef = null;
+// can the player use a power right now? (not between waves, in menus or during pop-ups)
+export const canCast = () => !(game.resting || game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine);
+
+export function castStorm() {
+  if (!game.storm || game.stormT > 0 || !canCast()) return false;
+  const list = rankTargets(game.range);
+  if (!list.length) return false;                    // stays charged until there is something to hit
+  game.stormT = STORM_EVERY;
+  // one second of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
+  const dmg = Math.max(dmgNow() * 2, dmgNow() * rateNow() * game.multi);
+  for (const e of list) {
+    if (e.type === 'boss') continue;                 // bosses are immune
+    const dmg2 = dmg + e.maxHp * 0.05;
+    const p = e.obj.position, hit = new THREE.Vector3(p.x, p.y + 1.2, p.z);
+    const sky = new THREE.Vector3(p.x + (Math.random() - 0.5) * 5, 30, p.z + (Math.random() - 0.5) * 5);
+    arc(sceneRef, sky, hit, stormMat, 0.35); arc(sceneRef, sky, hit, stormMat, 0.25);
+    burst(hit, 0xd9b8ff, 12, 7, 0.4, 1, 0); ring(p, 0xb45cff, 2.5, 0.35);
+    damageEnemy(e, dmg2, false, 'zap', 'storm');
+  }
+  sfx('zap'); sfx('boom'); shake(0.5);
+  return true;
+}
+
+export function castWarp() {
+  if (!game.warp || game.warpCd > 0 || !canCast()) return false;
+  game.warpCd = WARP_EVERY; game.warpT = WARP_TIME;
+  ring(BASE, 0x5ee0ff, 40, 1.1); ring(BASE, 0xb45cff, 28, 0.9); sfx('frost');
+  return true;
+}
+
 export function updateLegendary(dt, scene) {
+  sceneRef = scene;
   if (!dt || game.over) return;
 
   if (game.phoenixBurst) {                          // the tower just rose again (see damageTower)
@@ -30,39 +62,11 @@ export function updateLegendary(dt, scene) {
 
   if (game.resting) return;
 
-  if (game.storm) {                                  // Arcane Storm
-    game.stormT -= dt;
-    if (game.stormT <= 0) {
-      const list = rankTargets(game.range);
-      if (!list.length) game.stormT = 0.5;           // stays charged until there is something to hit
-      else {
-        game.stormT = STORM_EVERY;
-        // one second of the tower's own damage plus a slice of the enemy's health (so it stays strong late game)
-        const dmg = Math.max(dmgNow() * 2, dmgNow() * rateNow() * game.multi);
-        for (const e of list) {
-          if (e.type === 'boss') continue;               // bosses are immune
-          const dmg2 = dmg + e.maxHp * 0.05;
-          const p = e.obj.position, hit = new THREE.Vector3(p.x, p.y + 1.2, p.z);
-          const sky = new THREE.Vector3(p.x + (Math.random() - 0.5) * 5, 30, p.z + (Math.random() - 0.5) * 5);
-          arc(scene, sky, hit, stormMat, 0.35); arc(scene, sky, hit, stormMat, 0.25);
-          burst(hit, 0xd9b8ff, 12, 7, 0.4, 1, 0); ring(p, 0xb45cff, 2.5, 0.35);
-          damageEnemy(e, dmg2, false, 'zap', 'storm');
-        }
-        sfx('zap'); sfx('boom'); shake(0.5);
-      }
-    }
-  }
-
-  if (game.warp) {                                   // Time Warp (enemies.js slows them while warpT > 0)
+  // Arcane Storm and Time Warp only recharge here; the player casts them (castStorm / castWarp, from the buttons)
+  if (game.storm) game.stormT = Math.max(0, game.stormT - dt);
+  if (game.warp) {                                   // enemies.js slows them while warpT > 0
     if (game.warpT > 0) game.warpT = Math.max(0, game.warpT - dt);
-    game.warpCd -= dt;
-    if (game.warpCd <= 0) {
-      if (!rankTargets(game.range).length) game.warpCd = 0.5;
-      else {
-        game.warpCd = WARP_EVERY; game.warpT = WARP_TIME;
-        ring(BASE, 0x5ee0ff, 40, 1.1); ring(BASE, 0xb45cff, 28, 0.9); sfx('frost');
-      }
-    }
+    game.warpCd = Math.max(0, game.warpCd - dt);
   }
 
   if (game.titan && game.towerHp > 0) game.towerHp = Math.min(game.maxHp, game.towerHp + game.maxHp * 0.01 * dt);   // Titan Walls repair

@@ -21,6 +21,7 @@ import { updateKnights } from './knights.js';
 import { updateHelpers } from './helpers.js';
 import { updateZones } from './zones.js';
 import { updateSidebar } from './sidebar.js';
+import { updatePowers } from './powers.js';
 import { sfx, toggleMute, isMuted } from './audio.js';
 import { CHAPTERS, startMode, load, chapterCleared } from './modes.js';
 import { clearArrows } from './combat.js';
@@ -209,6 +210,7 @@ renderer.setAnimationLoop(() => {
   if ($('fsbtn')) $('fsbtn').style.display = bar;
   updatePanel();
   updateSidebar();
+  updatePowers();
   rangeRing.scale.set(game.range, 1, game.range);
   if (isBossDying()) updateBossDeath(frame);
   else if (game.cine) updateCutscene(frame);

@@ -324,3 +324,18 @@ body.cine > *:not(canvas):not(#cine):not(#fall) { visibility: hidden !important;
 
 #m-reset{display:block;margin:14px auto 0;padding:8px 16px;font:inherit;font-size:13px;color:#e0a0a8;border:1px solid #7a3a44;border-radius:8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(90deg,#8a2236 50%,#2a1218 50%) 100% 0/200% 100%}
 #m-reset.holding{background-position:0 0;transition:background-position 3s linear;color:#fff}
+
+/* legendary power buttons (Q / W), bottom middle */
+#powers{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:14px;z-index:6}
+#powers button{position:relative;width:92px;height:92px;border-radius:50%;background:#222;color:#fff;border:3px solid #777;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:inherit;cursor:pointer;padding:0}
+#powers button[hidden]{display:none}
+#powers .pic{font-size:34px;line-height:1;position:relative}
+#powers small{font-size:11px;margin-top:2px;position:relative}
+#powers .pkey{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:10px;background:#000a;border-radius:4px;padding:0 5px;z-index:2}
+#powers .pfill{position:absolute;left:0;right:0;bottom:0;background:#000b}
+#powers .ptime{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;text-shadow:0 0 4px #000;z-index:1}
+#powers button:not(.ready) .pic{opacity:.5}
+#powers button.ready{border-color:#ffd76a;background:#4a3a10;box-shadow:0 0 14px #ffd76a}
+#powers button.pulse{animation:powerpulse 1s ease-in-out infinite}
+@keyframes powerpulse{0%,100%{box-shadow:0 0 10px #ffd76a;transform:scale(1)}50%{box-shadow:0 0 30px 8px #ffe9a0;transform:scale(1.08)}}
+@media (max-width:700px),(max-aspect-ratio:1/1){#powers{bottom:210px}#powers button{width:72px;height:72px}#powers .pic{font-size:26px}#powers small{display:none}#powers .ptime{font-size:19px}}
