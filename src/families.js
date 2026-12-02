@@ -3,7 +3,7 @@ import { game } from './game.js';
 // Builds: every upgrade belongs to a family. Owning 5 / 10 / 15 upgrades (levels count) of one family unlocks a bonus.
 // Reaching the top level of one upgrade gives a "max level bonus" on top (MASTERY).
 export const FAMILIES = {
-  sor: { icon: '🧙', name: 'Sorcerer', bonus: ['+10% damage', '+20% damage', '+30% damage'] },
+  sor: { icon: '🧙', name: 'Sorcerer', bonus: ['+10% sorcerer damage', '+20% sorcerer damage', '+30% sorcerer damage'] },
   min: { icon: '🐉', name: 'Minions', bonus: ['+20% minion damage', '+40% minion damage', '+60% minion damage'] },
   tow: { icon: '🏰', name: 'Tower', bonus: ['+15% health and thorns damage', '+30% health and thorns damage', '+45% health and thorns damage'] },
 };

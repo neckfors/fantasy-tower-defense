@@ -72,7 +72,7 @@ export function updateHelpers(dt, scene) {
     if ((k.cd -= dt) <= 0 && t && !game.over) {
       k.cd = 1.3 / minSpeed();
       playOnce(k, k.idle, k.shoot, 0.7);
-      fireArrow(scene, t, { origin: new THREE.Vector3(k.obj.position.x, 2.4, k.obj.position.z), mult: (0.7 + 0.15 * game.elves) * minMul() * (mastered('Elf Archer') ? 1.5 : 1), noSnipe: true });
+      fireArrow(scene, t, { origin: new THREE.Vector3(k.obj.position.x, 2.4, k.obj.position.z), mult: (0.7 + 0.15 * game.elves) * minMul() * (mastered('Elf Archer') ? 1.5 : 1), noSnipe: true, minion: true });
     }
   }
 

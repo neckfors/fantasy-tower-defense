@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { game, dmgNow, rateNow } from './game.js';
 import { sfx } from './audio.js';
-import { mastered, minMul } from './families.js';
+import { mastered, minMul, sorMul } from './families.js';
 import { sorcererCast, twinCast } from './tower-fx.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
 import { burst, spark, ring } from './fx.js';
@@ -20,7 +20,7 @@ export function updateCombat(dt, scene) {
   cooldown -= dt;
   for (const k of ['rallyT', 'rapidT', 'frostT']) if (game[k] > 0 && !game.resting) game[k] = Math.max(0, game[k] - dt);
   if (cooldown <= 0 && !game.over) {
-    const shots = pickShots(game.range, game.multi, dmgNow());
+    const shots = pickShots(game.range, game.multi, dmgNow() * sorMul());
     if (shots.length) {
       volley(scene, shots);
       if (game.twin) twinVolley(scene);
@@ -38,7 +38,7 @@ export function updateCombat(dt, scene) {
         const A = ORIGIN.clone(), B = aim(best);
         for (let k = 0; k < 3; k++) { const line = new THREE.Line(jagged(A, B), fireMat2); scene.add(line); bolts.push({ line, life: 0.3 }); }
         burst(B, 0xffe08a, 30, 10, 0.5, 1, -4); ring(best.obj.position, 0xffe08a, 4, 0.4); sfx('hit');
-        damageEnemy(best, dmgNow() * 4, false, 'heavy', 'ballista');
+        damageEnemy(best, dmgNow() * 4 * sorMul(), false, 'heavy', 'ballista');
       } else ballT = 0.3;
     }
   }
@@ -59,7 +59,7 @@ export function updateCombat(dt, scene) {
       }
       if (best) infect(scene, e, best, 1);
     }
-    if (p.acc >= 0.5) { p.acc -= 0.5; damageEnemy(e, dmgNow() * 0.06 * p.n * game.poison, true, 'poison', 'poison'); }
+    if (p.acc >= 0.5) { p.acc -= 0.5; damageEnemy(e, dmgNow() * sorMul() * 0.06 * p.n * game.poison, true, 'poison', 'poison'); }
     if (p.t <= 0 && isAlive(e)) e.poison = null;
   }
   for (const e of enemies) {                       // burning
@@ -166,7 +166,7 @@ export function ignite(target, dps) {
   target.burn = { t: 3, acc: target.burn?.acc || 0, dps: Math.max(dps, target.burn?.dps || 0) };
 }
 function onHit(scene, target) {
-  if (game.fire) ignite(target, dmgNow() * 0.4 * game.fire * (mastered('Fire Arrows') ? 1.5 : 1));
+  if (game.fire) ignite(target, dmgNow() * sorMul() * 0.4 * game.fire * (mastered('Fire Arrows') ? 1.5 : 1));
   if (game.frostA) target.slowT = 2;
   if (game.poison) { const p = target.poison || (target.poison = { n: 0, t: 0, acc: 0 }); p.n = Math.min(mastered('Poison Tips') ? 8 : 5, p.n + 1); p.t = 4; }
 }
@@ -184,7 +184,7 @@ function bounce(scene, target) {
       if (!best) break;
       seen.add(best);
       onHit(scene, best);
-      damageEnemy(best, dmgNow() * 0.6, false, 'bounce', 'ricochet');
+      damageEnemy(best, dmgNow() * sorMul() * 0.6, false, 'bounce', 'ricochet');
       const line = new THREE.Line(jagged2(aim(at), aim(best)), ricMat); scene.add(line); bolts.push({ line, life: 0.2 });
       burst(aim(best), tier(game.ricochet, 0xffb84a, GOLD, DIAMOND), 10, 6, 0.3, 0, 0);
       at = best;
@@ -225,7 +225,7 @@ function teslaStep(dt, scene) {
   const hit = new Set();
   for (let n = 0; n <= 1 + game.tesla + (mastered('Tesla Coil') ? 1 : 0) && target; n++) {   // first zap + 2/3/4 chains
     hit.add(target);
-    damageEnemy(target, dmgNow() * mult, false, 'zap', 'tesla');
+    damageEnemy(target, dmgNow() * sorMul() * mult, false, 'zap', 'tesla');
     const B = aim(target);
     for (let k = 0; k < 2; k++) { const line = new THREE.Line(jagged(from, B), boltMat); scene.add(line); bolts.push({ line, life: 0.25 }); }
     burst(B, col, 14, 7, 0.4, 0, 0); sfx('zap'); ring(target.obj.position, col, 2.5, 0.3);
@@ -283,7 +283,7 @@ export function fireArrow(scene, target, o = {}) {
   if (snipe) mesh.scale.set(3.2, 3.2, 2.2);
   scene.add(mesh);
   burst(origin, snipe ? 0xffffff : game.fire ? 0xff7a1a : o.magic ? 0x9fd0ff : 0xffe9a0, snipe ? 24 : 8, 4, 0.35, 1, 0);   // muzzle flash
-  const mult = (o.mult || 1) * (snipe ? 3 : 1), expect = dmgNow() * mult;
+  const mult = (o.mult || 1) * (snipe ? 3 : 1) * (o.minion || o.src === 'twin' ? 1 : sorMul()), expect = dmgNow() * mult;
   target.incoming = (target.incoming || 0) + expect;
   const dir = o.dir ? o.dir.clone() : aim(target).sub(origin).normalize();
   mesh.lookAt(origin.clone().add(dir));
