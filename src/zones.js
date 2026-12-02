@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { game, dmgNow } from './game.js';
 import { TOWER_R, SPAWN_R } from './world.js';
-import { mastered } from './families.js';
+import { mastered, towMul } from './families.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
 import { spark, burst } from './fx.js';
 import { tier, GOLD, DIAMOND } from './upgrades-more.js';
@@ -77,7 +77,7 @@ export function updateZones(dt, scene) {
         if (!isAlive(e) || e.t.stop || e.t.fly) continue;
         const p = e.obj.position, d = Math.hypot(p.x, p.z);
         if (d > TOWER_R + 1.3 + e.obj.scale.x * 0.5 + 3.5) continue;
-        damageEnemy(e, dmgNow() * 0.18 * game.spikes, true, 'spike', 'spikes');
+        damageEnemy(e, dmgNow() * 0.18 * game.spikes * towMul(), true, 'spike', 'spikes');
         burst(new THREE.Vector3(p.x, 0.8, p.z), 0xc8ccd6, 4, 3, 0.25, 1, -4);
       }
     }

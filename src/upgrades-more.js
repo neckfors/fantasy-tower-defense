@@ -9,7 +9,6 @@ export const pickStars = (own, max) => `<span class="stars" aria-label="You have
 export const MORE = [
   { icon: '🧊', name: 'Frost Arrows', desc: 'Arrows slow enemies by 25% per level for 2s', max: 3, apply: g => (g.frostA = (g.frostA || 0) + 1) },
   { icon: '🧪', name: 'Poison Tips', desc: 'Shots poison enemies (stacks 5x). Poison jumps to nearby enemies and bursts on death', max: 3, apply: g => (g.poison = (g.poison || 0) + 1) },
-  { icon: '🌵', name: 'Thorns', desc: 'Enemies that hit the tower take 30% / 60% / 100% of that damage back, even from far away', max: 3, apply: g => (g.thorns = (g.thorns || 0) + 1) },
   { icon: '📚', name: 'Quick Learner', desc: '+25% XP from kills', max: 3, apply: g => (g.xpMul = (g.xpMul || 1) * 1.25) },
   { icon: '🏓', name: 'Ricochet', desc: 'Arrows bounce to +1 more enemy for 60% damage', max: 3, apply: g => (g.ricochet = (g.ricochet || 0) + 1) },
   { icon: '🎯', name: 'Sniper Shot', desc: 'Every 6th / 5th / 4th shot deals 3x damage', max: 3, apply: g => (g.sniper = (g.sniper || 0) + 1) },

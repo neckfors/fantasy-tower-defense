@@ -9,7 +9,7 @@ import { lob } from './shots.js';
 import { poisonBurst } from './combat.js';
 import { damageTower, addXp, game, dmgNow, wavesPast } from './game.js';
 import { sfx } from './audio.js';
-import { mastered, towMul } from './families.js';
+import { mastered } from './families.js';
 import { addCoins, rollEmerald, emeralds } from './shop.js';
 import { emeraldToast, removeBar } from './hpbars.js';
 import { pickup, deathFx, hurtFx, shake } from './fx.js';
@@ -154,7 +154,6 @@ function strike(e, scene) {
     damageTower(e.dmg);
     sfx(sh ? 'shieldhit' : 'hurt');
     if (!sh) hurtFx();
-    if (game.thorns) damageEnemy(e, e.dmg * [0, 0.3, 0.6, 1][game.thorns] * towMul() * (mastered('Thorns') ? 1.5 : 1), false, 'spike', 'thorns');   // gives back 30 / 60 / 100% of the hit
   };
   if (!e.t.stop) { hit(); if (!(game.shield > 0)) towerNumber(e, 3.6); return; }
   const p = e.obj.position, d = Math.hypot(p.x, p.z) || 1, dragon = !!e.t.fly;

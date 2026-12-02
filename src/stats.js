@@ -15,7 +15,6 @@ export const SOURCES = {
   poison:  { icon: '☠', name: 'Poison', power: 'Poison Tips' },
   dragon:  { icon: '🐉', name: 'Dragon', power: 'Baby Dragon' },
   spikes:  { icon: '🔱', name: 'Spikes', power: 'Spike Wall' },
-  thorns:  { icon: '🌵', name: 'Thorns', power: 'Thorns' },
   meteor:  { icon: '☄', name: 'Meteor Strike' },
 };
 export const stats = { total: 0, biggest: { src: '', dmg: 0 }, by: {}, waves: {} };

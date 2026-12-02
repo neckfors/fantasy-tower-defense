@@ -5,13 +5,13 @@ import { game } from './game.js';
 export const FAMILIES = {
   sor: { icon: '🧙', name: 'Sorcerer', bonus: ['+10% sorcerer damage', '+20% sorcerer damage', '+30% sorcerer damage'] },
   min: { icon: '🐉', name: 'Minions', bonus: ['+20% minion damage', '+40% minion damage', '+60% minion damage'] },
-  tow: { icon: '🏰', name: 'Tower', bonus: ['+15% health and thorns damage', '+30% health and thorns damage', '+45% health and thorns damage'] },
+  tow: { icon: '🏰', name: 'Tower', bonus: ['+15% health and spike damage', '+30% health and spike damage', '+45% health and spike damage'] },
 };
 export const MILESTONES = [5, 10, 15];
 const LISTS = {
   sor: ['Sharper Arrows', 'Quick Draw', 'Eagle Eye', 'Critical Strikes', 'Ricochet', 'Sniper Shot', 'Frost Arrows', 'Fire Arrows', 'Poison Tips', 'Volley', 'Last Stand'],
   min: ['Baby Dragon', 'Shadow Knights', 'Elf Archer', 'Minion Training', 'Battle Banner', 'Healing Fairy'],
-  tow: ['Reinforced Walls', 'Mending Stones', 'Thorns', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Tesla Coil', 'Ballista'],
+  tow: ['Reinforced Walls', 'Mending Stones', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Tesla Coil', 'Ballista'],
 };
 const FAM = {};
 for (const id in LISTS) for (const n of LISTS[id]) FAM[n] = id;
@@ -47,7 +47,6 @@ export const MASTERY = {
   'Blizzard': { text: '10% more slow' },
   'Moat': { text: '10% more slow' },
   'Spike Wall': { text: 'spikes hit twice as often' },
-  'Thorns': { text: 'reflects 50% more damage' },
   'Shadow Knights': { text: 'knights hit 50% harder' },
   'Elf Archer': { text: 'elves hit 50% harder' },
   'Baby Dragon': { text: 'dragon fire hits 50% harder' },
