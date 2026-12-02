@@ -80,7 +80,7 @@ export function nextLegendary() {
 }
 
 export function pickUpgrades(n = 3) {
-  const pool = isLegendaryChoice() ? legendLeft() : UPGRADES.filter(u => !u.max || (game.picks[u.name] || 0) < u.max);
+  const pool = isLegendaryChoice() ? legendLeft() : UPGRADES.filter(u => (!u.max || (game.picks[u.name] || 0) < u.max) && (!u.needs || u.needs(game)));
   const out = [];
   while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;

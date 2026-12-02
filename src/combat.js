@@ -38,7 +38,7 @@ export function updateCombat(dt, scene) {
         const A = ORIGIN.clone(), B = aim(best);
         for (let k = 0; k < 3; k++) { const line = new THREE.Line(jagged(A, B), fireMat2); scene.add(line); bolts.push({ line, life: 0.3 }); }
         burst(B, 0xffe08a, 30, 10, 0.5, 1, -4); ring(best.obj.position, 0xffe08a, 4, 0.4); sfx('hit');
-        damageEnemy(best, dmgNow() * 4 * sorMul(), false, 'heavy', 'ballista');
+        damageEnemy(best, dmgNow() * 4, false, 'heavy', 'ballista');
       } else ballT = 0.3;
     }
   }
@@ -225,7 +225,7 @@ function teslaStep(dt, scene) {
   const hit = new Set();
   for (let n = 0; n <= 1 + game.tesla + (mastered('Tesla Coil') ? 1 : 0) && target; n++) {   // first zap + 2/3/4 chains
     hit.add(target);
-    damageEnemy(target, dmgNow() * sorMul() * mult, false, 'zap', 'tesla');
+    damageEnemy(target, dmgNow() * mult, false, 'zap', 'tesla');
     const B = aim(target);
     for (let k = 0; k < 2; k++) { const line = new THREE.Line(jagged(from, B), boltMat); scene.add(line); bolts.push({ line, life: 0.25 }); }
     burst(B, col, 14, 7, 0.4, 0, 0); sfx('zap'); ring(target.obj.position, col, 2.5, 0.3);

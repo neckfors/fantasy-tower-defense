@@ -9,9 +9,9 @@ export const FAMILIES = {
 };
 export const MILESTONES = [5, 10, 15];
 const LISTS = {
-  sor: ['Sharper Arrows', 'Quick Draw', 'Eagle Eye', 'Critical Strikes', 'Ricochet', 'Sniper Shot', 'Frost Arrows', 'Fire Arrows', 'Poison Tips', 'Volley', 'Tesla Coil', 'Ballista'],
-  min: ['Baby Dragon', 'Shadow Knights', 'Elf Archer', 'Minion Training', 'Battle Banner', 'Healing Fairy'],
-  tow: ['Reinforced Walls', 'Mending Stones', 'Thorns', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Last Stand'],
+  sor: ['Sharper Arrows', 'Quick Draw', 'Eagle Eye', 'Critical Strikes', 'Ricochet', 'Sniper Shot', 'Frost Arrows', 'Fire Arrows', 'Poison Tips', 'Volley'],
+  min: ['Baby Dragon', 'Shadow Knights', 'Elf Archer', 'Minion Training', 'Battle Banner'],
+  tow: ['Reinforced Walls', 'Mending Stones', 'Thorns', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Last Stand', 'Healing Fairy', 'Tesla Coil', 'Ballista'],
 };
 const FAM = {};
 for (const id in LISTS) for (const n of LISTS[id]) FAM[n] = id;
