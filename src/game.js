@@ -26,7 +26,7 @@ export function damageTower(n) {
 export const MAX_RANGE = 33;   // just inside the portals
 export const addRange = (g, mul) => (g.range = Math.min(MAX_RANGE, g.range * mul));
 
-export const dmgNow = () => game.dmg * (game.rallyT > 0 ? 1.5 : 1) * (game.lastStand && game.towerHp < game.maxHp * 0.3 ? 1.5 : 1);   // Rally Cry buff
+export const dmgNow = () => game.dmg * (game.rallyT > 0 ? 1.5 : 1);   // Rally Cry buff
 export const rateNow = () => game.rate * (game.rapidT > 0 ? 2 : 1);   // Rapid Fire buff
 
 export function addXp(n) {

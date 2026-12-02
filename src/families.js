@@ -9,9 +9,9 @@ export const FAMILIES = {
 };
 export const MILESTONES = [5, 10, 15];
 const LISTS = {
-  sor: ['Sharper Arrows', 'Quick Draw', 'Eagle Eye', 'Critical Strikes', 'Ricochet', 'Sniper Shot', 'Frost Arrows', 'Fire Arrows', 'Poison Tips', 'Volley'],
+  sor: ['Sharper Arrows', 'Quick Draw', 'Eagle Eye', 'Critical Strikes', 'Ricochet', 'Sniper Shot', 'Frost Arrows', 'Fire Arrows', 'Poison Tips', 'Volley', 'Last Stand'],
   min: ['Baby Dragon', 'Shadow Knights', 'Elf Archer', 'Minion Training', 'Battle Banner', 'Healing Fairy'],
-  tow: ['Reinforced Walls', 'Mending Stones', 'Thorns', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Last Stand', 'Tesla Coil', 'Ballista'],
+  tow: ['Reinforced Walls', 'Mending Stones', 'Thorns', 'Spike Wall', 'Moat', 'Blizzard', 'Stone Skin', 'Fresh Start', 'Iron Shield', 'Tesla Coil', 'Ballista'],
 };
 const FAM = {};
 for (const id in LISTS) for (const n of LISTS[id]) FAM[n] = id;
@@ -23,7 +23,7 @@ export const famTier = id => MILESTONES.filter(m => famCount(id) >= m).length;
 export const nextMilestone = id => MILESTONES.find(m => famCount(id) < m) || 0;
 
 // multipliers used by the rest of the game
-export const sorMul = () => 1 + 0.1 * (game.famT?.sor || 0);
+export const sorMul = () => (1 + 0.1 * (game.famT?.sor || 0)) * (game.lastStand && game.towerHp < game.maxHp * 0.3 ? 1.5 : 1);   // Last Stand is an arrow upgrade
 export const towMul = () => 1 + 0.15 * (game.famT?.tow || 0);
 export const minMul = () => (1 + 0.2 * (game.famT?.min || 0)) * (1 + 0.2 * (game.minTrain || 0));
 export const minSpeed = () => 1 + 0.15 * (game.banner || 0);

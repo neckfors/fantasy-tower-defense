@@ -7,5 +7,5 @@ export const BUILD = [
   { icon: '🪨', name: 'Stone Skin', desc: 'The tower takes 10% less damage per level', max: 3, apply: g => (g.skin = (g.skin || 1) * 0.9) },
   { icon: '🌅', name: 'Fresh Start', desc: 'At the start of every wave the tower heals 10% / 20% / 30% of its health', max: 3, apply: g => (g.fresh = (g.fresh || 0) + 1) },
   { icon: '🔰', name: 'Iron Shield', desc: 'A shield soaks up damage (5% of max health per level). It comes back every 15 seconds', max: 3, apply: g => (g.iron = (g.iron || 0) + 1) },
-  { icon: '💢', name: 'Last Stand', desc: 'When the tower is below 30% health, it deals 50% more damage', max: 1, apply: g => (g.lastStand = true) },
+  { icon: '💢', name: 'Last Stand', desc: 'When the tower is below 30% health, your arrows and spells deal 50% more damage', max: 1, apply: g => (g.lastStand = true) },
 ];
