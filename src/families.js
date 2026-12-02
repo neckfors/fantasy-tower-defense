@@ -4,7 +4,7 @@ import { game } from './game.js';
 // Reaching the top level of one upgrade gives a "max level bonus" on top (MASTERY).
 export const FAMILIES = {
   sor: { icon: '🧙', name: 'Sorcerer', bonus: ['+10% damage', '+20% damage', '+30% damage'] },
-  min: { icon: '🐉', name: 'Minions', bonus: ['minions hit 20% harder', 'minions hit 40% harder', 'minions hit 60% harder'] },
+  min: { icon: '🐉', name: 'Minions', bonus: ['+20% minion damage', '+40% minion damage', '+60% minion damage'] },
   tow: { icon: '🏰', name: 'Tower', bonus: ['+15% health and thorns damage', '+30% health and thorns damage', '+45% health and thorns damage'] },
 };
 export const MILESTONES = [5, 10, 15];
