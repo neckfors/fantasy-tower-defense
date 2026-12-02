@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { game, dmgNow } from './game.js';
 import { TOWER_R, SPAWN_R } from './world.js';
+import { mastered } from './families.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
 import { spark, burst } from './fx.js';
 import { tier, GOLD, DIAMOND } from './upgrades-more.js';
@@ -70,7 +71,7 @@ export function updateZones(dt, scene) {
   }
   if (game.spikes) {
     if (spikeN !== game.spikes) buildSpikes(scene);
-    if ((tick += dt) >= 0.5) {
+    if ((tick += dt) >= (mastered('Spike Wall') ? 0.25 : 0.5)) {
       tick = 0;
       for (const e of enemies) {
         if (!isAlive(e) || e.t.stop || e.t.fly) continue;

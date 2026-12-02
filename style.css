@@ -339,3 +339,14 @@ body.cine > *:not(canvas):not(#cine):not(#fall) { visibility: hidden !important;
 #powers button.pulse{animation:powerpulse 1s ease-in-out infinite}
 @keyframes powerpulse{0%,100%{box-shadow:0 0 6px 0 #ffd76a88,inset 0 0 6px #ffd76a55}50%{box-shadow:0 0 34px 10px #ffe9a0,inset 0 0 26px #ffd76acc}}
 @media (max-width:700px),(max-aspect-ratio:1/1){#powers{bottom:210px}#powers button{width:72px;height:72px}#powers .pic{font-size:26px}#powers small{display:none}#powers .ptime{font-size:19px}}
+/* Builds: family tags on cards and the tracker in "Your power" */
+#cards .fam{position:absolute;top:8px;left:8px;font-style:normal;font-size:11px;font-weight:bold;padding:1px 7px;border-radius:9px;color:#000}
+#cards .card{position:relative}
+.fam.sor,.pb.sor b{background:#b58cff}.fam.min{background:#ffb35a}.fam.tow{background:#7fd68a}
+.card .cnt{font-size:12px;background:#0006;border-radius:6px;padding:3px 6px;color:#e8dcc0}
+.card .mast{font-size:12px;color:#c9b98a}.card .mast.now{color:#ffd23f;font-weight:bold}
+.pbuilds{margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.pb>div:first-child{display:flex;justify-content:space-between}.pb b{background:none!important}.pb em{font-style:normal;opacity:.8}
+.pb .dots{display:flex;gap:2px;margin:2px 0}.pb .dots i{width:9px;height:9px;border-radius:2px;background:#444}
+.pb.sor .dots i.on{background:#b58cff}.pb.min .dots i.on{background:#ffb35a}.pb.tow .dots i.on{background:#7fd68a}
+.pb .dots i.mile{outline:1px solid #ffd76a}.pb small{font-size:11px;opacity:.85;display:block}

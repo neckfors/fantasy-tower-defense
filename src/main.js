@@ -28,6 +28,8 @@ import { clearArrows } from './combat.js';
 import { applyCrowns, initDynastyMenu } from './dynasty.js';
 import { initDisplay, isFullscreen } from './display.js';
 import { updateLegendary } from './legendary.js';
+import { updatePerks } from './perks.js';
+import { onPick } from './families.js';
 import { updatePanel } from './panel.js';
 import { initCutscene, updateCutscene } from './cutscene.js';
 import { initBossDeath, startBossDeath, updateBossDeath, isBossDying } from './boss-death.js';
@@ -178,7 +180,7 @@ renderer.setAnimationLoop(() => {
     const legend = isLegendaryChoice();       // legendary levels offer 3, and don't use up Wise Tower
     const nPick = legend ? 3 : 3 + (game.extraCard || 0) + ((game.wise || 0) && game.wiseWave !== game.wave ? game.wise : 0);
     if (!legend) game.wiseWave = game.wave;
-    ui.showLevelUp(pickUpgrades(nPick), up => { up.apply(game); game.picks[up.name] = (game.picks[up.name] || 0) + 1; game.leveling = game.freePick = false; checkLevel(); }, () => pickUpgrades(nPick));
+    ui.showLevelUp(pickUpgrades(nPick), up => { up.apply(game); game.picks[up.name] = (game.picks[up.name] || 0) + 1; onPick(up).forEach((m, i) => setTimeout(() => ui.banner(m), 600 + i * 1800)); game.leveling = game.freePick = false; checkLevel(); }, () => pickUpgrades(nPick));
   }
   if (game.over && !gameOverShown) { gameOverShown = true; ui.showGameOver(); }
 
@@ -192,6 +194,7 @@ renderer.setAnimationLoop(() => {
     updateEnemies(step, scene);
     updateCombat(step, scene);
     updateLegendary(step, scene);
+    updatePerks(step);
     updateKnights(step, scene);
     updateHelpers(step, scene);
     updateZones(step, scene);

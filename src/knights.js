@@ -4,6 +4,7 @@ import { game, dmgNow } from './game.js';
 import { getModel, enemies, isAlive, damageEnemy } from './enemies.js';
 import { distC, doomed } from './targeting.js';
 import { burst, ring } from './fx.js';
+import { mastered, minMul, minSpeed } from './families.js';
 
 // Shadow Knights: ghostly knights that leave the tower, run to enemies and hit them.
 const BODY = /_(Body|Head|ArmLeft|ArmRight|LegLeft|LegRight|Cape|Helmet)$/;
@@ -96,10 +97,10 @@ export function updateKnights(dt, scene) {
     if (k.engaged) {
       k.obj.rotation.y = Math.atan2(dx, dz);
       setAnim(k, 'atk');
-      if ((k.swing += dt) >= 0.8) {
+      if ((k.swing += dt * minSpeed()) >= 0.8) {
         k.swing = 0;
         burst(new THREE.Vector3(k.target.obj.position.x, 1.6, k.target.obj.position.z), 0xb48cff, 10, 5, 0.3, 0, 0);
-        damageEnemy(k.target, dmgNow() * 1.1, false, 'shadow', 'knights');
+        damageEnemy(k.target, dmgNow() * 1.1 * minMul() * (mastered('Shadow Knights') ? 1.5 : 1), false, 'shadow', 'knights');
       }
     } else setAnim(k, d > stop + 0.05 ? 'run' : 'idle');
   }

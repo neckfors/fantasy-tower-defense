@@ -1,3 +1,4 @@
+import { freshStart } from './perks.js';
 import { game, wavesPast } from './game.js';
 import { enemies, isAlive, spawnEnemy, pickType, TYPES } from './enemies.js';
 import { openPortals, closePortals, randomPortal, bossPortal } from './portals.js';
@@ -16,6 +17,7 @@ export function updateWaves(dt, scene, ui) {
     if ((w.breakT -= dt) <= 0 && (!isBossWave(next) || bossReady(bossFor(next)))) {
       game.wave++;
       recordDynastyWave();
+      freshStart();
       w.toSpawn = 5 + game.wave * 3;
       w.spawnT = 0;
       w.running = true;

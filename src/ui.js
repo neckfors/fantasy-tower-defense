@@ -4,6 +4,7 @@ import { offer, openDynasty, UNLOCK_WAVE } from './dynasty.js';
 import { game, nextLegendary } from './game.js';
 import { sfx } from './audio.js';
 import { pickStars } from './upgrades-more.js';
+import { famOf, FAMILIES, famLine, MASTERY, mastered } from './families.js';
 import { waveLabel, recordEndless, load } from './modes.js';
 
 const $ = id => document.getElementById(id);
@@ -58,7 +59,11 @@ export function showLevelUp(choices, onPick, again) {
         : `<small class="lv">${own ? `You have ×${own} → get ×${own + 1}` : "You don't have this yet"}</small>`;
       const sid = own && Object.keys(SOURCES).find(k => SOURCES[k].power === u.name), ss = sid && stats.by[sid];
       const dealt = !own || !sid ? '' : ss ? `<small class="so-far">So far: ${fmt(ss.dmg)} ${SOURCES[sid].note ? 'bonus ' : ''}damage · ${share(ss.dmg)}% of total · ~${fmt(ss.dmg / Math.max(1, game.wave - ss.first + 1))} per wave</small>` : '<small class="so-far">So far: no damage dealt yet</small>';
-      c.innerHTML = `${badge}<div class="ic">${u.icon}</div><b>${u.name}</b><span>${u.desc}</span>${level}${dealt}`;
+      const fam = famOf(u.name), ms = u.max > 1 && MASTERY[u.name];
+      const tag = fam ? `<em class="fam ${fam}">${FAMILIES[fam].icon} ${FAMILIES[fam].name}</em>` : '';
+      const cnt = fam ? `<small class="cnt">${famLine(fam)}</small>` : '';
+      const mast = ms ? `<small class="mast${own + 1 >= u.max ? ' now' : ''}">⭐ Max level bonus: ${ms.text}</small>` : '';
+      c.innerHTML = `${badge}${tag}<div class="ic">${u.icon}</div><b>${u.name}</b><span>${u.desc}</span>${level}${mast}${cnt}${dealt}`;
       if (u.legendary) {
         c.className = 'card legcard';
         c.innerHTML = `<div class="legin"><em class="legtag">Legendary</em><div class="ic">${u.icon}</div><b>${u.name}</b><span>${u.desc}</span></div>`;

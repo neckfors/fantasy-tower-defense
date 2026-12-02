@@ -3,6 +3,7 @@ import { crowns } from './dynasty.js';
 import { stars } from './upgrades-more.js';
 import { compactToggle } from './compact.js';
 import { STORM_EVERY, WARP_EVERY, WARP_TIME } from './legendary.js';
+import { FAMILIES, MILESTONES, famCount, famTier, nextMilestone } from './families.js';
 import { stats, rows, share, fmt, SOURCES } from './stats.js';
 
 // "Your power": how strong the tower is, on the left. Collapsed on small screens; tap the title to open.
@@ -45,7 +46,7 @@ export function updatePanel() {
   el.hidden = hide;
   updateDamageTab();
   if (!hide) updateLegs(LEGENDARY.filter(u => game.picks[u.name]));
-  const state = [hide, game.dmg, game.rate, game.range, game.multi, game.level, JSON.stringify(game.picks)].join();
+  const state = [hide, game.twin, game.dmg, game.rate, game.range, game.multi, game.level, JSON.stringify(game.picks)].join();
   if (state === last) return;
   last = state;
   if (hide) return;
@@ -54,10 +55,15 @@ export function updatePanel() {
   const ups = UPGRADES.filter(u => u.name !== 'Mending Stones' && owned(u))
     .map(u => `<div class="pu" title="${u.desc}"><span>${u.icon}</span><span class="n">${u.name}</span>${u.max ? stars(owned(u), u.max) : `<span class="x">×${owned(u)}</span>`}</div>`);
   const next = nextLegendary();
+  const builds = '<div class="pbuilds">' + Object.keys(FAMILIES).map(id => {
+    const f = FAMILIES[id], c = famCount(id), t = famTier(id), nx = nextMilestone(id);
+    const dots = Array.from({ length: 15 }, (_, i) => `<i class="${i < c ? 'on' : ''}${MILESTONES.includes(i + 1) ? ' mile' : ''}"></i>`).join('');
+    return `<div class="pb ${id}" title="${f.name}: bonus at 5, 10 and 15 upgrades"><div><b>${f.icon} ${f.name}</b><em>${c}</em></div><div class="dots">${dots}</div><small>${t ? '✔ ' + f.bonus[t - 1] : ''}${t && nx ? ' · ' : ''}${nx ? `next at ${nx}: ${f.bonus[t]}` : ''}</small></div>`;
+  }).join('') + '</div>';
   body.innerHTML = `<div class="pstats">${stat('🗡', 'Damage', pct(game.dmg, BASE.dmg))}${stat('⚡', 'Fire rate', pct(game.rate, BASE.rate))}${stat('🔭', 'Range', pct(game.range, BASE.range))}${stat('🎯', 'Bolts per cast', game.multi)}</div>`
     + (next ? `<div class="pnext${next === game.level + 1 ? ' soon' : ''}">✦ Next legendary: level ${next}</div>` : '')
     + (crowns() ? `<div class="pu" title="Crowns from earlier dynasties"><span>👑</span><span class="n">Crowns</span><span class="x">×${crowns()}</span></div>` : '')
-    + ups.join('');
+    + builds + ups.join('');
 }
 
 // ---- Damage tab: what every source has really dealt this run ----

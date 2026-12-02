@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { game, dmgNow, rateNow } from './game.js';
 import { sfx } from './audio.js';
+import { mastered, minMul } from './families.js';
 import { sorcererCast, twinCast } from './tower-fx.js';
 import { enemies, isAlive, damageEnemy } from './enemies.js';
 import { burst, spark, ring } from './fx.js';
@@ -33,7 +34,7 @@ export function updateCombat(dt, scene) {
       let best = null;                              // toughest enemy that isn't already as good as dead
       for (const e of rankTargets(game.range)) if (!doomed(e) && (!best || e.hp > best.hp)) best = e;
       if (best) {
-        ballT = 4 / game.ballista;
+        ballT = 4 / game.ballista * (mastered('Ballista') ? 0.7 : 1);
         const A = ORIGIN.clone(), B = aim(best);
         for (let k = 0; k < 3; k++) { const line = new THREE.Line(jagged(A, B), fireMat2); scene.add(line); bolts.push({ line, life: 0.3 }); }
         burst(B, 0xffe08a, 30, 10, 0.5, 1, -4); ring(best.obj.position, 0xffe08a, 4, 0.4); sfx('hit');
@@ -165,15 +166,15 @@ export function ignite(target, dps) {
   target.burn = { t: 3, acc: target.burn?.acc || 0, dps: Math.max(dps, target.burn?.dps || 0) };
 }
 function onHit(scene, target) {
-  if (game.fire) ignite(target, dmgNow() * 0.4 * game.fire);
+  if (game.fire) ignite(target, dmgNow() * 0.4 * game.fire * (mastered('Fire Arrows') ? 1.5 : 1));
   if (game.frostA) target.slowT = 2;
-  if (game.poison) { const p = target.poison || (target.poison = { n: 0, t: 0, acc: 0 }); p.n = Math.min(5, p.n + 1); p.t = 4; }
+  if (game.poison) { const p = target.poison || (target.poison = { n: 0, t: 0, acc: 0 }); p.n = Math.min(mastered('Poison Tips') ? 8 : 5, p.n + 1); p.t = 4; }
 }
 function bounce(scene, target) {
   if (game.ricochet) {                              // bounce to other enemies
     let at = target;
     const seen = new Set([target]);
-    for (let n = 0; n < game.ricochet; n++) {
+    for (let n = 0; n < game.ricochet + (mastered('Ricochet') ? 1 : 0); n++) {
       let best = null, bd = 16;
       for (const e of enemies) {
         if (seen.has(e) || !isAlive(e)) continue;
@@ -222,7 +223,7 @@ function teslaStep(dt, scene) {
   boltMat.color.setHex(col);
   let from = new THREE.Vector3(COIL_POS.x, COIL_POS.y + 2.5, COIL_POS.z), target = first, mult = 1.5;
   const hit = new Set();
-  for (let n = 0; n <= 1 + game.tesla && target; n++) {   // first zap + 2/3/4 chains
+  for (let n = 0; n <= 1 + game.tesla + (mastered('Tesla Coil') ? 1 : 0) && target; n++) {   // first zap + 2/3/4 chains
     hit.add(target);
     damageEnemy(target, dmgNow() * mult, false, 'zap', 'tesla');
     const B = aim(target);
@@ -266,7 +267,7 @@ function twinVolley(scene) {
   const shots = pickShots(game.range, game.multi, dmgNow() * 0.6);
   if (!shots.length) return;
   const staff = twinCast(shots[0].obj.position);
-  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.6, noSnipe: true, lite: true, src: 'twin' });
+  if (staff) for (const target of shots) fireArrow(scene, target, { origin: staff, magic: true, mult: 0.6 * minMul(), noSnipe: true, lite: true, src: 'twin' });
 }
 
 let shotN = 0;
@@ -274,7 +275,7 @@ export function fireArrow(scene, target, o = {}) {
   const origin = o.origin || ORIGIN;
   ricMat.color.setHex(tier(game.ricochet, 0xffb84a, GOLD, DIAMOND));
   sniperMat.color.setHex(tier(game.sniper, 0xffffff, GOLD, DIAMOND));
-  const snipe = !o.noSnipe && game.sniper && ++shotN % Math.max(3, 7 - game.sniper) === 0;
+  const snipe = !o.noSnipe && game.sniper && ++shotN % Math.max(3, 7 - game.sniper - (mastered('Sniper Shot') ? 1 : 0)) === 0;
   const mesh = new THREE.Mesh(arrowGeo, snipe ? sniperMat : game.fire ? fireMat : o.magic ? orbMat : arrowMat);
   mesh.position.copy(origin);
   mesh.scale.set(1.8, 1.8, 1.3);

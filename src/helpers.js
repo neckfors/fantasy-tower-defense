@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { game, dmgNow } from './game.js';
+import { minMul, minSpeed, mastered } from './families.js';
 import { getModel, enemies, isAlive, damageEnemy } from './enemies.js';
 import { fireArrow } from './combat.js';
 import { spark, burst, ring } from './fx.js';
@@ -69,9 +70,9 @@ export function updateHelpers(dt, scene) {
     const list = rankTargets(game.range), t = list[Math.min(k.i + 1, list.length - 1)];   // elves spread out past the sorcerer's target
     if (t) k.obj.rotation.y = Math.atan2(t.obj.position.x - k.obj.position.x, t.obj.position.z - k.obj.position.z);
     if ((k.cd -= dt) <= 0 && t && !game.over) {
-      k.cd = 1.3;
+      k.cd = 1.3 / minSpeed();
       playOnce(k, k.idle, k.shoot, 0.7);
-      fireArrow(scene, t, { origin: new THREE.Vector3(k.obj.position.x, 2.4, k.obj.position.z), mult: 0.7 + 0.15 * game.elves, noSnipe: true });
+      fireArrow(scene, t, { origin: new THREE.Vector3(k.obj.position.x, 2.4, k.obj.position.z), mult: (0.7 + 0.15 * game.elves) * minMul() * (mastered('Elf Archer') ? 1.5 : 1), noSnipe: true });
     }
   }
 
@@ -91,7 +92,7 @@ export function updateHelpers(dt, scene) {
       if (n > bn) { bn = n; best = e; }
     }
     if (!best) { k.cd = 0.4; continue; }
-    k.cd = 6.2 - 0.6 * game.dragons;               // 5.6 / 5.0 / 4.4 s
+    k.cd = (6.2 - 0.6 * game.dragons) / minSpeed();               // 5.6 / 5.0 / 4.4 s
     k.obj.rotation.y = Math.atan2(best.obj.position.x - p.x, best.obj.position.z - p.z);
     playOnce(k, k.fly, k.atk, 1);
     sfx('fireshoot');
@@ -110,7 +111,7 @@ function breathe(scene, from, target, reach) {
     for (const o of enemies) {
       if (!isAlive(o) || o.emerging || dist2(o, target) > reach) continue;
       ignite(o, dmgNow() * 0.05 * lvl);
-      damageEnemy(o, dmgNow() * (0.4 + 0.1 * lvl), false, 'fire', 'dragon');   // 0.5x / 0.6x / 0.7x damage, hits a whole group
+      damageEnemy(o, dmgNow() * (0.4 + 0.1 * lvl) * minMul() * (mastered('Baby Dragon') ? 1.5 : 1), false, 'fire', 'dragon');   // 0.5x / 0.6x / 0.7x damage, hits a whole group
     }
   } });
 }
