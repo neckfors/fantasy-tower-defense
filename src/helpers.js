@@ -91,7 +91,7 @@ export function updateHelpers(dt, scene) {
       if (n > bn) { bn = n; best = e; }
     }
     if (!best) { k.cd = 0.4; continue; }
-    k.cd = 4.2 - 0.4 * game.dragons;               // 3.8 / 3.4 / 3.0 s
+    k.cd = 6.2 - 0.6 * game.dragons;               // 5.6 / 5.0 / 4.4 s
     k.obj.rotation.y = Math.atan2(best.obj.position.x - p.x, best.obj.position.z - p.z);
     playOnce(k, k.fly, k.atk, 1);
     sfx('fireshoot');
@@ -109,8 +109,8 @@ function breathe(scene, from, target, reach) {
     sfx('boom');
     for (const o of enemies) {
       if (!isAlive(o) || o.emerging || dist2(o, target) > reach) continue;
-      ignite(o, dmgNow() * 0.1 * lvl);
-      damageEnemy(o, dmgNow() * (0.55 + 0.15 * lvl), false, 'fire', 'dragon');   // 0.7x / 0.85x / 1x damage, hits a whole group
+      ignite(o, dmgNow() * 0.05 * lvl);
+      damageEnemy(o, dmgNow() * (0.4 + 0.1 * lvl), false, 'fire', 'dragon');   // 0.5x / 0.6x / 0.7x damage, hits a whole group
     }
   } });
 }
