@@ -1,5 +1,5 @@
 // Upgrades that grow your Minions and Tower builds (see families.js). `max` = levels per run.
-const hasMinions = g => g.knights || g.elves || g.dragons || g.twin;   // only offered once you own a minion
+const hasMinions = g => g.knights || g.elves || g.dragons || g.twin || g.fairy;   // only offered once you own a minion
 export const BUILD = [
   { icon: '🎖', name: 'Minion Training', desc: 'Your minions (knights, elves, dragons, twin) hit 20% harder per level', max: 3, needs: hasMinions, apply: g => (g.minTrain = (g.minTrain || 0) + 1) },
   { icon: '🚩', name: 'Battle Banner', desc: 'Your minions attack 15% faster per level', max: 3, needs: hasMinions, apply: g => (g.banner = (g.banner || 0) + 1) },
