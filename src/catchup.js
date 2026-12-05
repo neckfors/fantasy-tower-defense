@@ -4,7 +4,7 @@ import { sfx } from './audio.js';
 
 // Catch-up: a story chapter picked from the menu (2-5) starts with the upgrades the tower would have had.
 // Save key 'ftd-save': chLevel = { chapter: highest tower level when reaching it }.
-const ESTIMATE = { 2: 13, 3: 19, 4: 23, 5: 26 };   // used until a level has been recorded (rough, from enemy XP per chapter)
+const ESTIMATE = { 2: 13, 3: 19, 4: 25, 5: 30 };   // used until a level has been recorded (rough, from enemy XP per chapter)
 const COINS_PER_CHAPTER = 150;
 
 export function recordChapterLevel(ch) {

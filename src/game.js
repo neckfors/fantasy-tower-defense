@@ -42,7 +42,7 @@ export function checkLevel() {
   else if (game.xp >= game.xpNeed) game.xp -= game.xpNeed;
   else return;
   game.level++;
-  game.xpNeed = Math.round(game.xpNeed * 1.25);
+  game.xpNeed = Math.round(game.xpNeed * (game.level <= 20 ? 1.25 : 1.1));   // softer after 20, or levelling stalls around 30
   game.leveling = true;
   if (isLegendaryLevel(game.level) && game.picks['Phoenix Heart']) game.phoenix = true;   // a used Phoenix Heart comes back
 }

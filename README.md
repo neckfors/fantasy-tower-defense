@@ -81,4 +81,4 @@ See [CREDITS.md](CREDITS.md) — the characters and the dragon are CC0; the five
 
 If you like the app, you can support the author on [PayPal](https://paypal.me/neckfors). Thank you!
 
-**Balance v2:** levels come slower (first level 26 XP, +25% per level), so a run with no Shop upgrades ends around wave 10 / level 14. The Shop is stronger per level: +100 HP, +15% damage, +10% fire rate, +10% XP. A fully upgraded Shop reached about wave 30 in tests (about 3x further).
+**Balance v2:** levels come slower (first level 26 XP, +25% per level up to level 20, then +10%), so a run with no Shop upgrades ends around wave 10 / level 14. The Shop is stronger per level: +100 HP, +15% damage, +10% fire rate, +10% XP. A fully upgraded Shop reached about wave 30 in tests (about 3x further).
