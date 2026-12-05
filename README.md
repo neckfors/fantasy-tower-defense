@@ -56,6 +56,10 @@ The tower shows them off: a red banner (1 Crown), golden trim (3), a golden top 
 
 **Made by me and my son Sam.**
 
+**Royal Forge:** once every Shop item is maxed, the Forge opens: endless levels of +3% damage and +3% max health. The first costs 20 emeralds and each next one 15% more. A New Dynasty resets it and gives the emeralds back.
+
+**Catch-up:** a Story chapter 2-5 picked from the menu starts with free upgrades up to the highest level you have had when reaching it (an estimate until one is saved), plus 150 coins per skipped chapter. The battle starts only when you press the button after your last pick.
+
 **Modes:** Story (5 chapters of 10 waves, boss at the end of each, progress saved in the browser) and Endless (best wave saved). **Sound:** generated in code (Web Audio); press M or click the speaker to mute.
 
 **Developer mode:** switched off for now (the code is in `src/dev.js`; two commented-out lines in `src/main.js` turn it back on).

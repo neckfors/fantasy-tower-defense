@@ -24,6 +24,20 @@ export const emeralds = () => read().emeralds || 0;
 export const lvl = id => (read().shop || {})[id] || 0;
 export const cost = it => Math.round(it.base * (1 + lvl(it.id) * 1.2));
 
+// Royal Forge: endless upgrade, opens once every item above is maxed. Saved as shop.forge.
+const FORGE_BASE = 20, FORGE_GROWTH = 1.15, FORGE_STEP = 3;   // price of level 1, price rise per level, % per level
+const forgeCost = (l = lvl('forge')) => Math.round(FORGE_BASE * FORGE_GROWTH ** l);
+export const forgeSpent = () => { let sum = 0; for (let l = 0; l < lvl('forge'); l++) sum += forgeCost(l); return sum; };
+const shopLevels = () => ({ have: SHOP.reduce((a, it) => a + Math.min(lvl(it.id), it.max), 0), all: SHOP.reduce((a, it) => a + it.max, 0) });
+export const forgeOpen = () => { const n = shopLevels(); return n.have >= n.all; };
+
+export function buyForge() {
+  const c = forgeCost();
+  if (!forgeOpen() || emeralds() < c) return false;
+  write({ emeralds: emeralds() - c, shop: { ...(read().shop || {}), forge: lvl('forge') + 1 } });
+  return true;
+}
+
 export function addCoins(n) { game.coins = (game.coins || 0) + Math.ceil(n * (game.coinMul || 1)); }
 
 // rare emerald drop: chance grows with enemy xp; the boss always drops several
@@ -48,8 +62,9 @@ export function buy(it) {
 
 export function applyShop() {          // at the start of a run
   const L = lvl;
-  game.maxHp += 100 * L('hp'); game.towerHp = game.maxHp;
-  game.dmg *= 1 + 0.15 * L('dmg');
+  const forge = 1 + FORGE_STEP / 100 * L('forge');
+  game.maxHp = Math.round((game.maxHp + 100 * L('hp')) * forge); game.towerHp = game.maxHp;
+  game.dmg *= (1 + 0.15 * L('dmg')) * forge;
   game.rate *= 1 + 0.10 * L('rate');
   addRange(game, 1 + 0.04 * L('range'));
   game.xpMul = 1 + 0.10 * L('xp');
@@ -78,4 +93,17 @@ export function renderShop(el, onChange) {
     b.onclick = () => { if (buy(it)) { renderShop(el, onChange); onChange?.(); } };
     list.appendChild(b);
   }
+  list.appendChild(forgeCard(el, onChange));
+}
+
+function forgeCard(el, onChange) {
+  const open = forgeOpen(), l = lvl('forge'), c = forgeCost(), n = shopLevels(), pct = k => `+${k * FORGE_STEP}% damage, +${k * FORGE_STEP}% max health`;
+  const b = document.createElement('button');
+  b.className = 'card shopitem forge';
+  b.disabled = !open || emeralds() < c;
+  b.innerHTML = open
+    ? `<div class="ic">⚒</div><b>Royal Forge · Level ${l}</b><span>Now: <em>${l ? pct(l) : 'no bonus yet'}</em></span><span>Next level: ${pct(l + 1)}</span><span class="pr">💎 ${c}</span><small>No highest level. Each level costs 15% more.</small>`
+    : `<div class="ic">⚒</div><b>🔒 Royal Forge</b><span>Endless upgrades: +${FORGE_STEP}% damage and +${FORGE_STEP}% max health per level.</span><span class="pr">Max every Shop item first: ${n.have} of ${n.all} levels bought</span>`;
+  b.onclick = () => { if (buyForge()) { renderShop(el, onChange); onChange?.(); } };
+  return b;
 }

@@ -21,7 +21,7 @@ export function startMode(scene, mode, chapter = 1, carryOn = false) {
   setTheme(scene, th);
   if (mode === 'story') jumpToWave((chapter - 1) * 10 + 1);
 }
-export const waveLabel = () => game.mode === 'story'
+export const waveLabel = () => game.catchTotal ? `Ch.${game.chapter} · Preparing` : game.mode === 'story'
   ? `Ch.${game.chapter} · Wave ${(game.wave - 1) % 10 + 1}/10` : `Wave ${game.wave}`;
 
 export function recordEndless() { if (game.mode !== 'endless') return; const b = load().best || 0; if (game.wave > b) save({ best: game.wave }); }

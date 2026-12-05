@@ -25,6 +25,7 @@ import { updatePowers } from './powers.js';
 import { sfx, toggleMute, isMuted } from './audio.js';
 import { CHAPTERS, startMode, load, chapterCleared } from './modes.js';
 import { clearArrows } from './combat.js';
+import { catchUpPlan, startCatchUp, finishCatchUp, recordChapterLevel } from './catchup.js';
 import { applyCrowns, initDynastyMenu } from './dynasty.js';
 import { initDisplay, isFullscreen } from './display.js';
 import { updateLegendary } from './legendary.js';
@@ -90,8 +91,8 @@ const begin = (mode, ch, carryOn) => {
   sfx('click'); $('menu').hidden = true; $('chapter').hidden = true;
   clearEnemies(scene); clearArrows(scene); clearShots(); game.cleared = false;
   startMode(scene, mode, ch, carryOn);
-  if (carryOn) nextChapter();
-  else { game.fromStart = mode === 'endless' || ch === 1; applyShop(); applyCrowns(); }
+  if (carryOn) { nextChapter(); recordChapterLevel(ch); }
+  else { applyShop(); applyCrowns(); if (mode === 'story' && ch > 1) startCatchUp(ch); }
   game.menu = false;
 };
 const refreshGold = () => { $('m-gold').textContent = `💎 ${emeralds()}`; };
@@ -100,13 +101,14 @@ initDynastyMenu(() => sfx('click'));
 $('m-shop').onclick = () => { sfx('click'); $('menu').hidden = true; $('shop').hidden = false; renderShop($('shop'), () => sfx('levelup')); };
 $('shopback').onclick = () => { sfx('click'); $('shop').hidden = true; $('menu').hidden = false; refreshGold(); };
 $('m-endless').onclick = () => begin('endless');
+const catchLine = ch => { const p = catchUpPlan(ch); return `Catch-up: level ${p.level}<br>${p.picks} free upgrades · 🪙 ${p.coins}`; };
 $('m-story').onclick = () => {
   sfx('click'); $('menu').hidden = true; $('chsel').hidden = false;
   const un = Math.min(load().unlocked || 1, CHAPTERS.length), box = $('chlist'); box.innerHTML = '';
   CHAPTERS.forEach((c, i) => {
     const b = document.createElement('button');
     b.className = 'card chbtn'; b.disabled = i + 1 > un;
-    b.innerHTML = `<div class="ic">${i + 1 > un ? '🔒' : i + 1 < un ? '✔' : '⚔'}</div><b>${i + 1}. ${c.name}</b><span>${c.intro}</span>`;
+    b.innerHTML = `<div class="ic">${i + 1 > un ? '🔒' : i + 1 < un ? '✔' : '⚔'}</div><b>${i + 1}. ${c.name}</b><span>${c.intro}</span><span class="catchline">${i + 1 > un ? `Clear chapter ${i} first` : !i ? 'Start fresh at level 1' : catchLine(i + 1)}</span>`;
     b.onclick = () => { $('chsel').hidden = true; begin('story', i + 1); };
     box.appendChild(b);
   });
@@ -114,7 +116,7 @@ $('m-story').onclick = () => {
 $('chback').onclick = () => { sfx('click'); $('chsel').hidden = true; $('menu').hidden = false; };
 
 // ---- pause (P / Esc / button) ----
-const setPause = on => { if (on && (game.menu || game.over || game.leveling || game.cleared || game.cine)) return; game.paused = on; $('pause').hidden = !on; sfx(on ? 'pause' : 'resume'); };
+const setPause = on => { if (on && (game.briefing || game.menu || game.over || game.leveling || game.cleared || game.cine)) return; game.paused = on; $('pause').hidden = !on; sfx(on ? 'pause' : 'resume'); };
 $('pausebtn').onclick = () => setPause(!game.paused);
 $('resume').onclick = () => setPause(false);
 $('quit').onclick = () => location.reload();
@@ -138,7 +140,7 @@ addEventListener('keydown', e => {
 let clearShown = false;
 function showChapterClear() {
   const ch = game.chapter, last = ch >= CHAPTERS.length;
-  chapterCleared(); sfx('win'); sfx('fanfare'); fireworks();
+  chapterCleared(); if (!last) recordChapterLevel(ch + 1); sfx('win'); sfx('fanfare'); fireworks();
   $('chtitle').textContent = last ? 'Victory! The Warlord is slain' : `Chapter ${ch} cleared!`;
   $('chtext').textContent = last ? 'You have defended the realm. Try Endless mode for a real challenge.' : `Next: ${CHAPTERS[ch].name} - ${CHAPTERS[ch].intro}`;
   const b = $('chbtns'); b.innerHTML = '';
@@ -172,15 +174,15 @@ let gameOverShown = false, shadowTick = 0;
 renderer.setAnimationLoop(() => {
   const raw = clock.getDelta(), frame = Math.min(raw, 0.05);
   watchFrame(raw);
-  const frozen = game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine;
+  const frozen = game.briefing || game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine;
   if (game.cleared && !clearShown) { clearShown = true; showChapterClear(); }
   const dt = frozen ? 0 : frame;
 
-  if (game.leveling && !game.cine && !ui.isLevelOpen()) {      // waits for a cutscene to end
+  if (game.leveling && !game.briefing && !game.cine && !ui.isLevelOpen()) {      // waits for a cutscene to end
     const legend = isLegendaryChoice();       // legendary levels offer 3, and don't use up Wise Tower
     const nPick = legend ? 3 : 3 + (game.extraCard || 0) + ((game.wise || 0) && game.wiseWave !== game.wave ? game.wise : 0);
     if (!legend) game.wiseWave = game.wave;
-    ui.showLevelUp(pickUpgrades(nPick), up => { up.apply(game); game.picks[up.name] = (game.picks[up.name] || 0) + 1; onPick(up).forEach((m, i) => setTimeout(() => ui.banner(m), 600 + i * 1800)); game.leveling = game.freePick = false; checkLevel(); }, () => pickUpgrades(nPick));
+    ui.showLevelUp(pickUpgrades(nPick), up => { up.apply(game); game.picks[up.name] = (game.picks[up.name] || 0) + 1; onPick(up).forEach((m, i) => setTimeout(() => ui.banner(m), 600 + i * 1800)); game.leveling = game.freePick = false; checkLevel(); finishCatchUp(ui); }, () => pickUpgrades(nPick));
   }
   if (game.over && !gameOverShown) { gameOverShown = true; ui.showGameOver(); }
 

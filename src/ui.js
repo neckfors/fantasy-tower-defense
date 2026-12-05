@@ -42,7 +42,12 @@ export function showLevelUp(choices, onPick, again) {
   $('levelup').classList.toggle('legend', legend);
   $('lvltitle').textContent = legend ? '✦ LEGENDARY CHOICE ✦' : game.freePick ? '👑 Free upgrade' : `Level ${game.level}!`;
   const next = nextLegendary();
-  $('lvlsub').textContent = legend ? `Level ${game.level} — choose one. Each can be taken only once.`
+  const catching = game.catchTotal && !game.freePick, nth = game.catchTotal - game.catchLeft;
+  if (catching) $('lvltitle').textContent = legend ? `✦ Catch-up ${nth} of ${game.catchTotal}: Legendary ✦` : `Catch-up upgrade ${nth} of ${game.catchTotal}`;
+  $('catchbar').hidden = !catching;
+  if (catching) $('catchbar').firstElementChild.style.width = `${nth / game.catchTotal * 100}%`;
+  $('lvlsub').textContent = catching ? `Chapter ${game.chapter} · Tower level ${game.level} · ${game.catchLeft ? `${game.catchLeft} more after this one` : 'Last one'} · The battle has not started`
+    : legend ? `Level ${game.level} — choose one. Each can be taken only once.`
     : 'Choose an upgrade for your tower' + (!next ? '' : next === game.level + 1 ? ' · ✦ Your next level is legendary!' : ` · ✦ Next legendary at level ${next}`);
   // rerolls from upgrades come back every level-up and are used first; the Crown one is once per run
   let left = legend ? 0 : (game.rerolls || 0) + (game.runReroll || 0);

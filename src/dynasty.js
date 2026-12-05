@@ -1,6 +1,6 @@
 import { game } from './game.js';
 import { load, save } from './modes.js';
-import { SHOP } from './shop.js';
+import { SHOP, forgeSpent } from './shop.js';
 
 // "Start a new dynasty": resets the Shop and story, pays Crowns (1 per 10 waves reached, +2 for the story)
 // and gives every emeralds spent in the Shop back. Save keys in 'ftd-save': crowns, dynEndless (best Endless wave
@@ -44,7 +44,7 @@ export function applyCrowns() {
 
 const spentInShop = () => {
   const owned = load().shop || {};
-  let sum = 0;
+  let sum = forgeSpent();
   for (const it of SHOP) for (let l = 0; l < (owned[it.id] || 0); l++) sum += Math.round(it.base * (1 + l * 1.2));
   return sum;
 };
@@ -73,7 +73,7 @@ function startDynasty() {
   const o = offer();
   if (!o.unlocked) return;
   const s = load();
-  save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, dynEndless: 0, storyDone: false,
+  save({ crowns: o.have + o.total, emeralds: o.unspent + o.spent, shop: {}, unlocked: 1, chLevel: {}, dynEndless: 0, storyDone: false,
     paidChapters: Math.max(o.paid, o.cleared), paidEndless: Math.max(o.paidEndless, o.endlessBlocks), storyPaid: !!(s.storyPaid || s.storyDone) });
   location.reload();
 }

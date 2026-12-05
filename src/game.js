@@ -37,13 +37,14 @@ export function addXp(n) {
 }
 
 export function checkLevel() {
-  if (!game.leveling && game.xp >= game.xpNeed) {
-    game.xp -= game.xpNeed;
-    game.level++;
-    game.xpNeed = Math.round(game.xpNeed * 1.25);
-    game.leveling = true;
-    if (isLegendaryLevel(game.level) && game.picks['Phoenix Heart']) game.phoenix = true;   // a used Phoenix Heart comes back
-  }
+  if (game.leveling) return;
+  if (game.catchLeft > 0) game.catchLeft--;                    // a free catch-up level (catchup.js), costs no XP
+  else if (game.xp >= game.xpNeed) game.xp -= game.xpNeed;
+  else return;
+  game.level++;
+  game.xpNeed = Math.round(game.xpNeed * 1.25);
+  game.leveling = true;
+  if (isLegendaryLevel(game.level) && game.picks['Phoenix Heart']) game.phoenix = true;   // a used Phoenix Heart comes back
 }
 
 export const UPGRADES = [...MORE, ...BUILD,
@@ -82,7 +83,7 @@ export function nextLegendary() {
 }
 
 export function pickUpgrades(n = 3) {
-  const pool = isLegendaryChoice() ? legendLeft() : UPGRADES.filter(u => (!u.max || (game.picks[u.name] || 0) < u.max) && (!u.needs || u.needs(game)));
+  const pool = isLegendaryChoice() ? legendLeft() : UPGRADES.filter(u => (!u.max || (game.picks[u.name] || 0) < u.max) && (!u.needs || u.needs(game)) && !(game.catchTotal && u.name === 'Mending Stones'));   // healing is wasted before the battle
   const out = [];
   while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;

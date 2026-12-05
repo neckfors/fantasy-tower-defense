@@ -18,7 +18,7 @@
 <div id="xp"><div id="lvl">Level 1</div><div class="bar xp"><i id="xpfill"></i></div></div>
 <a id="support" class="pill" href="https://paypal.me/neckfors" target="_blank" rel="noopener">♥ Support the author</a>
 <button id="mute" class="pill" title="Mute (M)" style="position:fixed;left:20px;bottom:16px;cursor:pointer;color:inherit">🔊</button>
-<div id="levelup" class="overlay" hidden><div class="rays"></div><h2 id="lvltitle"></h2><p id="lvlsub"></p><div id="cards"></div></div>
+<div id="levelup" class="overlay" hidden><div class="rays"></div><h2 id="lvltitle"></h2><div class="bar xp" id="catchbar" hidden><i></i></div><p id="lvlsub"></p><div id="cards"></div></div>
 <div id="gameover" class="overlay" hidden><h2>The tower has fallen</h2><p id="goinfo"></p><div id="gostats"></div><div id="godyn"></div><div id="gobtns"><button class="card" id="restart"><b>Try again</b></button></div></div>
 <div id="menu" class="overlay"><h2>Fantasy Tower Defense</h2><p id="m-crowns"></p><div id="cards">
   <button class="card" id="m-story"><div class="ic">⚔</div><b>Story</b><span>5 chapters, a boss ends each</span><span id="m-prog"></span></button>
@@ -32,7 +32,7 @@
 <p class="made" style="font-size:12px;opacity:.8;margin-top:4px">Bosses: <a href="https://sketchfab.com/3d-models/goblin-ghoul-a6c6fffee3d34823b6d87a7054782577" target="_blank" rel="noopener" style="color:inherit">Goblin Ghoul</a> by <a href="https://sketchfab.com/rodrigobento" target="_blank" rel="noopener" style="color:inherit">Rodrigo Bento</a> · <a href="https://sketchfab.com/3d-models/spider-animated-character-746f5c5173ce4f47ad0970b62ee4106e" target="_blank" rel="noopener" style="color:inherit">Spider animated character</a> by <a href="https://sketchfab.com/TheGameAssets" target="_blank" rel="noopener" style="color:inherit">TheGameAssets</a> · <a href="https://sketchfab.com/3d-models/troll-bceb1cb47186457c8571a23e6aff1b8e" target="_blank" rel="noopener" style="color:inherit">Troll</a> by <a href="https://sketchfab.com/sjunior3d" target="_blank" rel="noopener" style="color:inherit">SJunior3d</a> · <a href="https://sketchfab.com/3d-models/worm-monster-5563066315694125b741901681d387c5" target="_blank" rel="noopener" style="color:inherit">Worm Monster</a> by <a href="https://sketchfab.com/CR1STALLL" target="_blank" rel="noopener" style="color:inherit">CR!STALLL</a> · <a href="https://sketchfab.com/3d-models/low-poly-orc-62f1637181cb4f6aa38897f5b7ab5edf" target="_blank" rel="noopener" style="color:inherit">Low-poly orc</a> by <a href="https://sketchfab.com/Riltariki" target="_blank" rel="noopener" style="color:inherit">Riltariki</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>, modified (smaller textures, trimmed and adjusted animations)</p>
 <a class="menusupport" href="https://paypal.me/neckfors" target="_blank" rel="noopener">♥ Support the author</a>
 </div>
-<div id="chsel" class="overlay" hidden><h2>Choose chapter</h2><p>Start from any chapter you have reached</p><div id="chlist"></div><button class="card" id="chback"><b>Back</b></button></div>
+<div id="chsel" class="overlay" hidden><h2>Choose chapter</h2><p>Starting at a later chapter gives you free catch-up upgrades</p><div id="chlist"></div><button class="card" id="chback"><b>Back</b></button></div>
 <div id="pause" class="overlay" hidden><h2>Paused</h2><div id="pbtns"><button class="card" id="resume"><b>Resume</b></button><button class="card" id="quit"><b>Main menu</b></button></div><p>Press P or Esc to resume</p></div>
 <button id="pausebtn" class="pill" title="Pause (P)">⏸</button>
 <button id="speedbtn" class="pill" title="Game speed (F)">▶ 1×</button>
@@ -42,6 +42,7 @@
 <div id="dynasty" class="overlay" hidden><h2 id="dyntitle"></h2><p id="dynsub"></p><div id="dynboxes"></div><h3>What Crowns give you</h3><ul id="dynlist"></ul>
 <div id="dynbtns"><button class="card" id="dynback"><b></b></button><button class="card" id="dynhold"><b>👑 Hold to start over</b></button></div><p id="dynnote">Hold for 2 seconds.</p></div>
 <div id="chapter" class="overlay" hidden><h2 id="chtitle"></h2><p id="chtext"></p><div id="chbtns"></div></div>
+<div id="catch" class="overlay" hidden><h2 id="catchtitle"></h2><div id="catchtext"></div><button class="card" id="catchbtn"><b></b></button></div>
 <div id="load">Summoning peasants…</div>
 <script type="module" src="src/main.js"></script>
 </body></html>

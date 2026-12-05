@@ -47,6 +47,9 @@ canvas{display:block}
 .shoplist{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:960px;margin:14px 0}
 .shopitem{width:200px;padding:12px 10px}.shopitem .ic{font-size:30px}.shopitem:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
 .shopitem .pr{color:#ffd77a;font-weight:bold}
+.shopitem.forge{width:420px;max-width:92vw}.forge em{font-style:normal;color:#8fe08f}.forge small{opacity:.7}
+#catch{z-index:20;text-align:center;padding:0 16px}#catch .gold,.catchline{color:#ffd77a}#catch .dim{opacity:.75}#catchbtn{width:260px;margin-top:14px}
+#catchbar{width:min(360px,80vw)}#catchbar i{background:#b98cff}
 .shopgold{color:#ffd77a;font-size:22px;margin:0}
 #m-prog,#m-best,#m-gold{color:#ffd77a;font-size:13px}
 

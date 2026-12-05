@@ -19,7 +19,7 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16),
 dome.position.y = 6; dome.scale.set(7, 11, 7); dome.visible = false;
 let sceneRef = null;
 // can the player use a power right now? (not between waves, in menus or during pop-ups)
-export const canCast = () => !(game.resting || game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine);
+export const canCast = () => !(game.briefing || game.resting || game.leveling || game.over || game.menu || game.cleared || game.paused || game.cine);
 
 export function castStorm() {
   if (!game.storm || game.stormT > 0 || !canCast()) return false;
